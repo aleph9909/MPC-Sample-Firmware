@@ -1,0 +1,375 @@
+From 8c44981382a3267a50c967b0f860d08a9761063d Mon Sep 17 00:00:00 2001
+From: OpenAI <assistant@openai.com>
+Date: Fri, 18 Dec 2026 20:50:28 -0500
+Subject: [PATCH] feat(sampler): add pitch-preserving smart loop fit
+
+---
+ docs/guide/kits-and-sampling.md     | 21 +++++++++++
+ src/melodee/pages/common.cpp        | 16 ++++++--
+ src/melodee/pages/sampler_pages.cpp |  9 ++++-
+ src/melodee/pages/stage_page.cpp    | 10 +++++
+ src/melodee/shell/context.h         |  2 +
+ src/melodee/shell/sample_mode.cpp   | 41 +++++++++++++++++++++
+ src/melodee/shell/smart_warp.h      | 57 +++++++++++++++++++++++++++++
+ tests/smart_warp.cpp                | 50 +++++++++++++++++++++++++
+ tests/test_smart_warp.py            | 23 ++++++++++++
+ 9 files changed, 223 insertions(+), 6 deletions(-)
+ create mode 100644 src/melodee/shell/smart_warp.h
+ create mode 100644 tests/smart_warp.cpp
+ create mode 100644 tests/test_smart_warp.py
+
+diff --git a/docs/guide/kits-and-sampling.md b/docs/guide/kits-and-sampling.md
+index 8006124..215832e 100644
+--- a/docs/guide/kits-and-sampling.md
++++ b/docs/guide/kits-and-sampling.md
+@@ -113,6 +113,27 @@ the mixer's FX keys (see [FX](mixer-and-effects.md#fx)). The pad's chain page in
+ Warp (Off, 50–200 %, or Seq to fit the sample to the tempo). **SHIFT** +
+ **K3** sets the number of beats in the sample.
+ 
++On a kit pad with one sample, hold **SHIFT** and press **B2 (FIT LOOP)**.
++The trimmed region is fitted to the active tempo by choosing its nearest
++half/double-time beat count (up to 64 beats), with as little speed change
++as possible. This enables Seq warp and fixes the beat count for later
++tempo changes. The notice shows the number of beats and percentage of
++original playback speed. If beat detection cannot supply a suitable
++count, the fit estimates a common binary loop length and marks it **Est.**.
++Use **SHIFT + K3** to correct unusual meters or imperfect trims. Fit
++does not crop, rewrite or repeat the audio. Undo takes back the fit.
++
++**SHIFT + B3** switches the entire kit between **KIT PITCH** and
++**KIT STRETCH** (also available on **SHIFT + Pad 15**). Pitch changes
++pitch with playback speed, so FIT LOOP asks you to select Stretch first;
++Stretch retains the sample's pitch. This switch is explicit and undoable
++from TUNE, because it affects every warped pad in the kit. The Warp card
++shows the selected mode and, in Seq, the beat count (if set) and
++percentage of original speed.
++For example: a 3.2-second, four-beat 75 BPM loop in a 140 BPM project
++fits as eight beats at 93% of its original speed. FIT LOOP does not
++change the section's project tempo. The stock-style Sample mode is unchanged.
++
+ The tuner under the waveform shows the note a hit of the pad plays and how
+ many cents it is off that note (amber off, green within 3 cents). Press
+ **SHIFT** + **B1** (**TUNE**) to set **K2** so that note is in tune;
+diff --git a/src/melodee/pages/common.cpp b/src/melodee/pages/common.cpp
+index 238f180..b058ecf 100644
+--- a/src/melodee/pages/common.cpp
++++ b/src/melodee/pages/common.cpp
+@@ -7,6 +7,7 @@
+ #include "melodee/shell/note_fx_view.h"
+ #include "melodee/shell/note_repeat.h"
+ #include "melodee/shell/features.h"
++#include "melodee/shell/app_profile.h"
+ #include "melodee/shell/key_marks.h"
+ #include "melodee/shell/pad_bank.h"
+ #include "melodee/shell/pad_job.h"
+@@ -769,7 +770,9 @@ void describe_card(const Snapshot& s, const Binding& b, ui::KnobCard& c) {
+     }
+     case Kind::PadWarp: {
+         auto warp = warp_of_card(b.value);
+-        c.label = "WARP";
++        const bool smart = !stock_sample_mode() && s.track().engine == EngineKind::Sampler;
++        const bool pitch = s.track().params[sampler::FollowHow] == 2;
++        c.label = smart ? (pitch ? "PITCH WARP" : "STRETCH") : "WARP";
+         if (warp == warp_seq) {
+             c.value = "Seq";
+             // Seq stretches the pad to the project's tempo from its own: past 2x either way it says by how much, in amber.
+@@ -777,10 +780,15 @@ void describe_card(const Snapshot& s, const Binding& b, ui::KnobCard& c) {
+             if (t.engine == EngineKind::Sampler && s.sample.frames) {
+                 const auto& pad = t.pads[t.last_pad % sampler_pads];
+                 uint32_t end = pad.end ? pad.end : s.sample.frames;
+-                double seconds = end > pad.start ? (end - pad.start) / double(dsp::model_rate) : 0;
+-                double own = pad.beats && seconds > 0 ? pad.beats * 60.0 / seconds : pad.own_tempo / 10.0, now = s.project.tempo / 10.0;
++                double seconds = (smart ? region_frames(pad, s.sample.frames) : end > pad.start ? end - pad.start : 0) / double(dsp::model_rate);
++                double own = pad.beats && seconds > 0 ? pad.beats * 60.0 / seconds : pad.own_tempo / 10.0, now = (smart ? s.tempo : s.project.tempo) / 10.0;
+                 double stretch = own > 0 && now > 0 ? own / now : 1;
+-                if (stretch > 2 || stretch < 0.5) { c.unit = juce::String::fromUTF8("\xc3\x97") + juce::String(stretch, 1); c.shade = ui::colour::amber; }
++                if (smart && pad.beats) c.value = juce::String(unsigned(pad.beats)) + " beats";
++                if (smart && own > 0 && now > 0) c.unit = juce::String(100 / stretch, 0) + "%";
++                if (stretch > 2 || stretch < 0.5) {
++                    if (!smart) c.unit = juce::String::fromUTF8("\xc3\x97") + juce::String(stretch, 1);
++                    c.shade = ui::colour::amber;
++                }
+             }
+         }
+         else if (warp == warp_off) c.value = "Off";
+diff --git a/src/melodee/pages/sampler_pages.cpp b/src/melodee/pages/sampler_pages.cpp
+index 849d966..3d89c04 100644
+--- a/src/melodee/pages/sampler_pages.cpp
++++ b/src/melodee/pages/sampler_pages.cpp
+@@ -10,7 +10,7 @@
+ //   sensitivity; Shift + K2 decay from the start or the end; row 2 sustain
+ //   and the other of decay and release. This pad only.
+ // TUNE (4 of 10): semitones, cents, Warp (Off, 50-200 %, Seq); Shift + K3 #
+-//   Beats. Shift + Pad 15 picks Time stretch or Pitch.
++//   Beats. Shift + B2 fits the loop; Shift + B3 or Pad 15 picks Time stretch or Pitch.
+ // PLAY (5 of 10): Mono or Poly, mute group 1-16 (pads in a group cut each
+ //   other), offset; Shift + K2 Pad Link; row 2 Note On, reverse, loop.
+ // KIT FILTER (8 of 10), for the whole kit: cutoff, resonance, type.
+@@ -39,7 +39,12 @@ void cloud_draw(Paint& p, const Snapshot& s) { kit_page(p, s, StageKind::Cloud,
+ void layers_draw(Paint& p, const Snapshot& s) { kit_page(p, s, StageKind::Layers, -1); }
+ // TUNE: Shift + B1 TUNE, the pad's Fine so the note a hit plays is in tune (Melodee's pages; the stock app's has none).
+ void tune_soft(Context& c, int key) {
+-    if (c.ui.shift && !stock_sample_mode()) { if (key == 0) c.tune_pad(); return; }
++    if (c.ui.shift && !stock_sample_mode()) {
++        if (key == 0) c.tune_pad();
++        if (key == 1 && c.track().engine == EngineKind::Sampler) c.fit_pad_loop();
++        if (key == 2 && c.track().engine == EngineKind::Sampler) c.toggle_fit_warp_mode();
++        return;
++    }
+     sampler_soft(c, key);
+ }
+ // LAYERS (roadmap P3): Shift + B1 LOAD onto the layer in hand, Shift + B2 CLEAR it; the B keys else as the group's.
+diff --git a/src/melodee/pages/stage_page.cpp b/src/melodee/pages/stage_page.cpp
+index cdc0004..4a4a9fb 100644
+--- a/src/melodee/pages/stage_page.cpp
++++ b/src/melodee/pages/stage_page.cpp
+@@ -496,6 +496,12 @@ ui::SoftKeys tune_keys(const Snapshot& s) {
+     ui::SoftKeys keys {{tuning.known ? "TUNE " + juce::String(note_letter(unsigned(tuning.pitch_class))) : juce::String("TUNE"), "", ""}, -1, colour_of(s)};
+     keys.same_name = 1; // no note found: TUNE, the page's own word, and still a Shift job
+     if (!tuning.known || warped_by_pitch(s)) keys.tints[0] = colour::dim;
++    if (s.track().engine == EngineKind::Sampler) {
++        const bool pitch = s.track().params[sampler::FollowHow] == 2;
++        keys.labels[1] = "FIT LOOP";
++        keys.labels[2] = pitch ? "KIT PITCH" : "KIT STRETCH";
++        if (pitch) keys.tints[2] = colour::amber;
++    }
+     return keys;
+ }
+ 
+@@ -1382,6 +1388,10 @@ void soft(Context& c, int key) {
+     }
+     if (c.ui.shift && page.kind == StageKind::Tune && !stock_kit && c.track().sampled() && !zones) {
+         if (key == 0) c.tune_pad(); // Shift + B1 TUNE, a keygroup's one sample too
++        if (!stock_sample_mode() && c.track().engine == EngineKind::Sampler) {
++            if (key == 1) c.fit_pad_loop();
++            if (key == 2) c.toggle_fit_warp_mode();
++        }
+         return;
+     }
+     if (c.ui.shift && page.kind == StageKind::Layers && c.track().engine == EngineKind::Sampler) {
+diff --git a/src/melodee/shell/context.h b/src/melodee/shell/context.h
+index a35adbd..b7a8665 100644
+--- a/src/melodee/shell/context.h
++++ b/src/melodee/shell/context.h
+@@ -302,6 +302,8 @@ public:
+     void layer_clear();       // Shift + B2 on Layers: the layer in hand (2-4) taken off the pad
+     void load_layer(const std::string& path, const std::string& name, uint32_t start = 0, uint32_t end = 0); // Push on Samples opened by layer_load()
+     void toggle_warp_mode();  // Shift + Pad 15: Warp by Time stretch or Pitch (the kit's Follow how)
++    void fit_pad_loop();      // TUNE, Shift + B2: fit the pad to a musical beat count
++    void toggle_fit_warp_mode(); // TUNE, Shift + B3: undoable kit-wide Warp mode
+     void set_recording(bool on); // a take begins; when it ends it goes into the history
+     void start_armed();          // Play: an armed Seq Record's take begins; on a frozen track "Unfreeze track N?" instead
+     void seq_record();           // Seq Record: stopped, arm (Play starts the take); playing, record at once; recording, stop recording
+diff --git a/src/melodee/shell/sample_mode.cpp b/src/melodee/shell/sample_mode.cpp
+index 32ff96d..8d6bb87 100644
+--- a/src/melodee/shell/sample_mode.cpp
++++ b/src/melodee/shell/sample_mode.cpp
+@@ -2,9 +2,11 @@
+ // Copyright (C) 2026 Kerem Kilic (Ellic Studio)
+ #include "melodee/shell/sample_mode.h"
+ #include "melodee/shell/pad_tuner.h"
++#include "melodee/shell/smart_warp.h"
+ #include "melodee/shell/features.h"
+ #include "melodee/shell/progression_jobs.h"
+ #include "melodee/engine/sampler.h"
++#include "melodee/engine/engine_host.h"
+ #include "melodee/model/scales.h"
+ #include "melodee/shell/sample_library.h"
+ #include "melodee/shell/stage_map.h"
+@@ -392,6 +394,45 @@ void Context::normalize() {
+     dirty = true;
+ }
+ 
++// Fit this pad alone to the active tempo, retaining the original file and trim.
++void Context::fit_pad_loop() {
++    if (frozen_edit(ui.track)) return;
++    auto* sound = kit_pad(*this);
++    if (!sound || refuse_instrument()) return;
++    const auto& ref = project.samples[sound->sample % sample_slots];
++    if (!ref.frames) { notice(ui::Icon::Ban, "Still loading"); return; }
++    if (sound->layered()) { notice(ui::Icon::Ban, "Single sample only"); return; }
++    // FollowHow is shared by every pad in the kit. Never change it silently.
++    if (track().params[sampler::FollowHow] == 2) { notice(ui::Icon::Ban, "Select Stretch (Shift+B3)"); return; }
++    const auto grid = library ? library->slot(sound->sample % sample_slots).beats : BeatGrid {};
++    const unsigned target = ui.tempo_locked ? host.tempo_now() : tempo_now();
++    const auto fit = smart_warp_fit(region_frames(*sound, ref.frames), grid.found() ? grid.tempo : 0, target, sound->beats);
++    if (!fit.beats) { notice(ui::Icon::Ban, "No fit: set # Beats"); return; }
++
++    close_gesture();
++    const unsigned kit = track().last_pad % sampler_pads;
++    auto edit = scope_edit({UndoScope::Kind::Pad, uint8_t(ui.track), uint16_t(kit)}, pad_text("Fit loop", kit));
++    sound->beats = uint8_t(fit.beats);
++    sound->warp = warp_seq;
++    if (finish_scope(*edit)) {
++        send_pad(ui.track, kit);
++        edits.push(std::move(*edit));
++        dirty = true;
++    }
++    char text[48];
++    std::snprintf(text, sizeof(text), "%s%u beats | %.0f%% speed", fit.estimated ? "Est. " : "", fit.beats, fit.speed * 100);
++    notice(ui::Icon::Check, text);
++}
++
++// The separate, labelled kit-wide switch has its own undo step.
++void Context::toggle_fit_warp_mode() {
++    if (track().engine != EngineKind::Sampler || frozen_edit(ui.track) || refuse_instrument()) return;
++    close_gesture();
++    auto edit = scope_edit({UndoScope::Kind::Sound, uint8_t(ui.track), 0}, "Kit warp mode");
++    toggle_warp_mode();
++    if (finish_scope(*edit)) edits.push(std::move(*edit));
++}
++
+ // Warp's mode for the kit: Pitch moves speed and pitch together (Follow by
+ // Tape); Time stretch keeps the pitch (Follow by Beats or Tones, the one used last).
+ void Context::toggle_warp_mode() {
+diff --git a/src/melodee/shell/smart_warp.h b/src/melodee/shell/smart_warp.h
+new file mode 100644
+index 0000000..6bc91ec
+--- /dev/null
++++ b/src/melodee/shell/smart_warp.h
+@@ -0,0 +1,57 @@
++// SPDX-License-Identifier: AGPL-3.0-only
++#pragma once
++#include "melodee/model/sampler.h"
++#include <cmath>
++#include <cstdint>
++#include <initializer_list>
++#include <limits>
++
++namespace melodee {
++
++// Fit the selected region to a fixed, editable number of beats. Tempos are
++// in tenths of a BPM, frames in the model's 44.1 kHz time base. No DSP or I/O.
++struct SmartWarpFit {
++    unsigned beats = 0;
++    double speed = 1.0; // target / implied source BPM (1 = original speed)
++    bool estimated = false;
++};
++
++inline SmartWarpFit smart_warp_fit(uint32_t frames, unsigned detected, unsigned target, unsigned manual = 0) {
++    if (frames < 4410 || !target || manual > max_pad_beats) return {};
++    const double beats_at_target = frames / 44100.0 * target / 600.0;
++    SmartWarpFit best;
++    double cost = std::numeric_limits<double>::infinity();
++    auto consider = [&](unsigned beats, bool estimated) {
++        if (!beats || beats > max_pad_beats) return;
++        const double speed = beats_at_target / beats;
++        // Do not propose extreme stretching, especially for one-shots.
++        if (speed < 0.5 || speed > 2.0) return;
++        const double by = std::fabs(std::log(speed));
++        if (by + 1e-12 < cost) {
++            cost = by;
++            best = {beats, speed, estimated};
++        }
++    };
++    // Trust a manual beat count first; otherwise use the sample's detected
++    // tempo. Consider octaves, not arbitrary triplets or changes of meter.
++    // On a tie prefer the original interpretation.
++    const double base = manual ? double(manual) : frames / 44100.0 * detected / 600.0;
++    if (base > 0) {
++        for (double factor : {1.0, 0.5, 2.0, 0.25, 4.0}) {
++            const double count = base * factor;
++            if (count < 0.5 || count > max_pad_beats + 0.5) continue;
++            const unsigned whole = unsigned(std::lround(count));
++            if (!whole) continue;
++            const double tolerance = (whole & (whole - 1)) ? 0.015 : 0.04;
++            if (manual ? std::fabs(count - whole) > 1e-9 : std::fabs(count / whole - 1.0) > tolerance) continue;
++            consider(whole, false);
++        }
++        if (best.beats || manual) return best;
++    }
++    // No usable grid: explicitly estimate a common binary loop length.
++    // The musician can correct uncommon meters or imperfect trims with # Beats.
++    for (unsigned beats = 1; beats <= max_pad_beats; beats *= 2) consider(beats, true);
++    return best;
++}
++
++} // namespace melodee
+diff --git a/tests/smart_warp.cpp b/tests/smart_warp.cpp
+new file mode 100644
+index 0000000..82ae322
+--- /dev/null
++++ b/tests/smart_warp.cpp
+@@ -0,0 +1,50 @@
++// SPDX-License-Identifier: AGPL-3.0-only
++#include "melodee/shell/smart_warp.h"
++#include <cassert>
++#include <cmath>
++
++using namespace melodee;
++
++static uint32_t frames(double beats, double bpm) {
++    return uint32_t(std::lround(beats * 60.0 * 44100.0 / bpm));
++}
++
++static void expect(SmartWarpFit fit, unsigned beats, double speed, bool estimated = false) {
++    assert(fit.beats == beats);
++    assert(fit.estimated == estimated);
++    assert(std::fabs(fit.speed - speed) < 0.0001);
++}
++
++int main() {
++    // 75 BPM read as 150, rather than sped up 87% to 140.
++    expect(smart_warp_fit(frames(4, 75), 750, 1400), 8, 140.0 / 150);
++    // Double-time detector, half-time project.
++    expect(smart_warp_fit(frames(8, 160), 1600, 850), 4, 85.0 / 80);
++    expect(smart_warp_fit(frames(8, 140), 1400, 1400), 8, 1);
++    // Prefer smallest multiplicative stretch, not closest raw BPM.
++    expect(smart_warp_fit(frames(4, 100), 1000, 1400), 4, 1.4);
++    expect(smart_warp_fit(frames(4, 100), 1000, 1450), 8, 145.0 / 200);
++    // Detection imperfection, fit with exact region duration.
++    expect(smart_warp_fit(frames(4, 75), 765, 1400), 8, 140.0 / 150);
++    // No detected grid: explicitly estimated binary loop length.
++    expect(smart_warp_fit(frames(4, 75), 0, 1400), 8, 140.0 / 150, true);
++    // A user's manual count takes precedence over detected tempo.
++    expect(smart_warp_fit(frames(6, 100), 1500, 1100, 6), 6, 1.1);
++    expect(smart_warp_fit(frames(6, 100), 0, 500, 6), 3, 1);
++    // Odd-meter loops retain an integer metrical interpretation.
++    expect(smart_warp_fit(frames(3, 100), 1000, 1050), 3, 1.05);
++    // A known but unsuitable detected count uses an explicit estimate.
++    expect(smart_warp_fit(frames(4.4, 100), 1000, 1000), 4, 1.1, true);
++    // Avoid trying to stretch an extremely short sound or a long recording.
++    assert(!smart_warp_fit(4409, 800, 1400).beats);
++    assert(!smart_warp_fit(4410, 0, 1400).beats);
++    assert(!smart_warp_fit(frames(256, 100), 1000, 1400).beats);
++    assert(!smart_warp_fit(frames(4, 100), 1000, 0).beats);
++    assert(!smart_warp_fit(frames(4, 100), 1000, 1400, 65).beats);
++    assert(!smart_warp_fit(frames(4, 100), 1000, 2500, 1).beats);
++    // Exact same result from the trimmed region without reading the file.
++    PadSound pad;
++    pad.start = 44100;
++    pad.end = pad.start + frames(4, 75);
++    expect(smart_warp_fit(region_frames(pad, 400000), 750, 1400), 8, 140.0 / 150);
++}
+diff --git a/tests/test_smart_warp.py b/tests/test_smart_warp.py
+new file mode 100644
+index 0000000..e963258
+--- /dev/null
++++ b/tests/test_smart_warp.py
+@@ -0,0 +1,23 @@
++# SPDX-License-Identifier: AGPL-3.0-only
++"""Host tests for the TUNE page's non-destructive loop fit."""
++import os
++from pathlib import Path
++import subprocess
++import tempfile
++import unittest
++
++ROOT = Path(__file__).resolve().parents[1]
++
++
++class SmartWarpTests(unittest.TestCase):
++    def test_loop_fit(self):
++        with tempfile.TemporaryDirectory() as temp:
++            binary = Path(temp) / "smart_warp"
++            subprocess.run([os.environ.get("CXX", "c++"), "-std=c++17", "-O1", "-Wall", "-Wextra", "-Werror",
++                            "-I" + str(ROOT / "src"), "-I" + str(ROOT / "core/src"),
++                            str(ROOT / "tests/smart_warp.cpp"), "-o", str(binary)], check=True)
++            subprocess.run([str(binary)], check=True)
++
++
++if __name__ == "__main__":
++    unittest.main()
+-- 
+2.56.1
+

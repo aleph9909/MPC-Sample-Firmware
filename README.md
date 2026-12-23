@@ -21,7 +21,7 @@ Example: a four-beat 75 BPM loop is 3.2 seconds. At 140 BPM, interpret it as eig
 - `patches/melodee-smart-warp-v0.1.patch`: authoritative worker patch series.
 - `docs/`: unmodified worker test report and hardware guide, plus upstream Looper design and independent review context.
 - `archive/starter/`: original starter patch and worker brief/kit (historical; superseded).
-- `artifacts/`: original source snapshot, if present; see manifest and checksums. It includes pinned submodule trees but no Git metadata. It is for reference/recovery, not the normal build path.
+- `artifacts/`: complete original source snapshot in two binary parts; see [reconstruction instructions](artifacts/README.md) and checksums. It includes pinned submodule trees but no Git metadata. It is for reference/recovery, not the normal build path.
 - `SHA256SUMS`: verified hashes of original deliverables.
 
 Upstream: https://github.com/keremimo/melodee-sample  
