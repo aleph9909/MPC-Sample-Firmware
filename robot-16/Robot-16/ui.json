@@ -1,0 +1,40 @@
+{
+  "kit": "mpc-red",
+  "pages": [
+    {
+      "name": "ROBOT",
+      "controls": [
+        {
+          "param": "Pitch",
+          "widget": "knob"
+        },
+        {
+          "param": "Carrier",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Mix",
+          "widget": "knob"
+        },
+        {
+          "param": "Level",
+          "widget": "knob"
+        },
+        {
+          "param": "Attack",
+          "widget": "knob"
+        },
+        {
+          "param": "Release",
+          "widget": "knob"
+        },
+        {
+          "param": "Clarity",
+          "widget": "knob"
+        },
+        "empty"
+      ]
+    }
+  ]
+}

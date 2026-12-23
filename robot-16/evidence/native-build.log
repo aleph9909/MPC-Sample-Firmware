@@ -1,0 +1,24 @@
+Building Robot-16 by Vulgent  (/workspace/scratch/b792a526cc8d/sdk/plugins/Robot-16)
+  MPC Plugin SDK 1.2
+  toolchain: gcc   target: native   release
+
+[1/2] Native build (for host_sim and testing on this computer)
+  [native] compiling 1 source file -> build/native/robot-16.so
+In file included from /workspace/scratch/b792a526cc8d/sdk/plugins/Robot-16/src/Robot16.cpp:4:
+/workspace/scratch/b792a526cc8d/sdk/framework/mpc_plugin.h: In function ‘VstIntPtr mpc::detail::dispatcher(AEffect*, VstInt32, VstInt32, VstIntPtr, void*, float)’:
+/workspace/scratch/b792a526cc8d/sdk/framework/mpc_plugin.h:1016:72: warning: ‘%d’ directive output may be truncated writing between 1 and 10 bytes into a region of size between 5 and 6 [-Wformat-truncation=]
+ 1016 |             std::snprintf(pin->shortLabel, sizeof(pin->shortLabel), "%s%d", opcode == effGetInputProperties ? "In" : "Out", index + 1);
+      |                                                                        ^~
+/workspace/scratch/b792a526cc8d/sdk/framework/mpc_plugin.h:1016:69: note: directive argument in the range [1, 2147483647]
+ 1016 |             std::snprintf(pin->shortLabel, sizeof(pin->shortLabel), "%s%d", opcode == effGetInputProperties ? "In" : "Out", index + 1);
+      |                                                                     ^~~~~~
+/workspace/scratch/b792a526cc8d/sdk/framework/mpc_plugin.h:1016:26: note: ‘snprintf’ output between 4 and 14 bytes into a destination of size 8
+ 1016 |             std::snprintf(pin->shortLabel, sizeof(pin->shortLabel), "%s%d", opcode == effGetInputProperties ? "In" : "Out", index + 1);
+      |             ~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  [native] ok (82 KB, 3.0s)
+
+[2/2] Parameter dump (host_sim) -> build/params.json
+  host_sim dump -> build/params.json
+
+Native build only: /workspace/scratch/b792a526cc8d/sdk/plugins/Robot-16/build/native/robot-16.so
+Try it:  /workspace/scratch/b792a526cc8d/sdk/.sdk-tools/host_sim /workspace/scratch/b792a526cc8d/sdk/plugins/Robot-16/build/native/robot-16.so test --notes 60,64,67 --wav out.wav

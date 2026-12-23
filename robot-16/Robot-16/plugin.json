@@ -1,0 +1,46 @@
+{
+  "name": "Robot-16",
+  "manufacturer": "Vulgent",
+  "version": "0.1.0",
+  "sdk-version": "1.2",
+  "format": "vst2",
+  "kind": "effect",
+  "uid": "VmEH",
+  "numInputs": 2,
+  "numOutputs": 2,
+  "category": "Effect",
+  "shortName": "Robot-16",
+  "knobs": [
+    {
+      "parameter": 1,
+      "label": "Pitch"
+    },
+    {
+      "parameter": 2,
+      "label": "Carrier"
+    },
+    {
+      "parameter": 3,
+      "label": "Mix"
+    }
+  ],
+  "shiftKnobs": [
+    {
+      "parameter": 4,
+      "label": "Attack"
+    },
+    {
+      "parameter": 5,
+      "label": "Release"
+    },
+    {
+      "parameter": 6,
+      "label": "Clarity"
+    }
+  ],
+  "file32": "VST/robot-16-arm32.so",
+  "file64": "VST/robot-16-arm64.so",
+  "description": "16-band channel vocoder with internal saw, pulse and noise carriers for robotic vocals.",
+  "author": "Vulgent",
+  "url": ""
+}
