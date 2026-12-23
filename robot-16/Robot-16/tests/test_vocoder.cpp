@@ -44,6 +44,13 @@ int main() {
     v.prepare(sr); p.mix=0; v.reset(p);
     for(int i=0;i<256;++i) {auto o=v.process(0.3f,-0.4f);assert(o.left==0.3f&&o.right==-0.4f);}
     std::cout << "PASS: zero mix dry stereo transparency\n";
+    // Dry keeps headroom above full scale; only the wet analysis input is bounded.
+    v.reset(p);
+    for(int i=0;i<256;++i) {auto o=v.process(1.5f,-1.25f);assert(o.left==1.5f&&o.right==-1.25f);}
+    p.mix=0.5f; v.reset(p);
+    for(int i=0;i<4410;++i) {auto o=v.process(1.5f,-1.25f);assert(std::isfinite(o.left)&&std::isfinite(o.right));}
+    p.mix=0;
+    std::cout << "PASS: dry path preserves above-unity input\n";
     // Full wet cannot self-oscillate without input, for any carrier.
     p.mix=1;
     for(int mode=0;mode<3;++mode){

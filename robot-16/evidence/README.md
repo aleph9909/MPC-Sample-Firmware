@@ -31,3 +31,27 @@ preview cannot run against native-only build folder; that gate is assigned
 to VRTRX. No ARM64 package has been produced, no on-device test performed,
 no acoustic listening claim. The synthetic voice WAVs are reproducible from
 the above fixture instead of being included.
+
+## ARM release qualification — 2026-12-23 (VRTRX, T3 Neon review)
+
+Fix: the dry path used the clamped analysis signal, so input above full
+scale was clipped even at Mix 0%. Dry now keeps finite headroom; only the
+wet analysis input is bounded. New regression check fails on the previous
+code and passes now; 8/8 checks pass, also under ASan/UBSan. Native SDK
+host suite rerun on the fix: passed.
+
+Cross-built with SDK `tools/build.py --target all --toolchain zig` (Zig
+0.15.2): ARM64 (AArch64) and hard-float ARM32 ELF, both exporting
+`VSTPluginMain`, glibc symbol versions ≤ 2.31.
+`sdk-validate-strict.log`: 0 errors, 0 warnings. `ui-preview.log`: 0
+problems. `arm64-qemu-host-sim.log`: the exact packaged ARM64 `.so` in the
+official SDK host simulator, built for AArch64, on Debian Bookworm ARM64
+under QEMU user-mode emulation: 20 passed, 0 failures. Emulation is not
+real-device CPU evidence.
+
+`release/robot-16-0.1.0-mpc.zip` was made by SDK `tools/package.py`;
+`INMUSIC-SDK-LICENSE.txt` added to the plug-in folder. An independent Neon
+review approved the package for first physical testing on a stock MPC
+Sample. Melodee's pinned upstream manifest parser accepted the packaged
+`plugin.json` (effect, ARM64 file selected); no Melodee runtime load. No
+physical MPC Sample test yet.

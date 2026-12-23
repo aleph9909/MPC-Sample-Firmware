@@ -95,11 +95,13 @@ public:
     }
 
     Stereo process(float left, float right) noexcept {
-        // Preserve stereo dry path; classic single-carrier vocoder is mono-centred.
-        // Guard unexpected non-finite input; normal host data is in [-1,1].
-        left = bounded(left, -1.0f, 1.0f, 0.0f);
-        right = bounded(right, -1.0f, 1.0f, 0.0f);
-        const float speech = inputHigh_.process(0.5f * (left + right));
+        // Preserve stereo dry headroom; classic single-carrier vocoder is mono-centred.
+        // Guard unexpected non-finite input; bound only the vocoder analysis path to [-1,1].
+        const float dryLeft = std::isfinite(left) ? left : 0.0f;
+        const float dryRight = std::isfinite(right) ? right : 0.0f;
+        const float analysisLeft = bounded(left, -1.0f, 1.0f, 0.0f);
+        const float analysisRight = bounded(right, -1.0f, 1.0f, 0.0f);
+        const float speech = inputHigh_.process(0.5f * (analysisLeft + analysisRight));
         const float hz = pitch_.process();
         saw_.setFrequency(hz);
         pulse_.setFrequency(hz);
@@ -132,7 +134,10 @@ public:
         wet = 0.72f * boosted / (1.0f + std::fabs(boosted));
         const float mix = mix_.process();
         const float gain = level_.process();
-        return { gain * (left + mix * (wet - left)), gain * (right + mix * (wet - right)) };
+        return {
+            mixChannel(dryLeft, wet, mix, gain),
+            mixChannel(dryRight, wet, mix, gain)
+        };
     }
 
 private:
@@ -142,6 +147,14 @@ private:
     };
     static float bounded(float x, float lo, float hi, float fallback) noexcept {
         return std::isfinite(x) ? std::clamp(x, lo, hi) : fallback;
+    }
+    static float mixChannel(float dry, float wet, float mix, float gain) noexcept {
+        constexpr float kMaxFinite = 3.402823466e+38f;
+        const float blended = (mix >= 1.0f)
+            ? wet
+            : (dry * (1.0f - mix) + wet * mix);
+        const float out = gain * blended;
+        return std::isfinite(out) ? out : std::copysign(kMaxFinite, out);
     }
     float whiteNoise() noexcept {
         seed_ ^= seed_ << 13;
