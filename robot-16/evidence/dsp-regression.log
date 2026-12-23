@@ -1,0 +1,7 @@
+PASS: zero mix dry stereo transparency
+PASS: silence for all carriers
+PASS: internal pitch follows 220/330 Hz with >20 dB separation
+PASS: saw, pulse and noise carriers produce distinct non-silent audio
+PASS: 4 sample rates, parameter sweeps, bounded output and reset
+PASS: longest release settles below -80 dBFS within 4 seconds
+PASS: nonfinite input handled

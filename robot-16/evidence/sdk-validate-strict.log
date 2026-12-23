@@ -1,0 +1,33 @@
+Validating /work/plugins/Robot-16/build/Vulgent - VST - Robot-16
+OK     plugin.json: Robot-16 by Vulgent (effect, uid VmEH)
+OK     folder name "Vulgent - VST - Robot-16"
+OK     file32: robot-16-arm32.so is a 32-bit ARM shared object
+OK     file32: needed libraries: libm.so.6, libpthread.so.0, libc.so.6, libdl.so.2, ld-linux-armhf.so.3
+OK     file32: max GLIBC requirement 2.27
+OK     file32: exports VSTPluginMain
+OK     file64: robot-16-arm64.so is a 64-bit AArch64 shared object
+OK     file64: needed libraries: libm.so.6, libpthread.so.0, libc.so.6, libdl.so.2
+OK     file64: max GLIBC requirement 2.27
+OK     file64: exports VSTPluginMain
+OK     uid matches the binary (VmEH)
+OK     name matches the binary (Robot-16)
+OK     manufacturer matches the binary (Vulgent)
+OK     kind matches the binary (effect)
+OK     numInputs matches the binary (2)
+OK     numOutputs matches the binary (2)
+OK     knob 1 (knobs[0]) -> [1] "Pitch", label "Pitch", value "C3"
+OK     knob 2 (knobs[1]) -> [2] "Carrier", label "Carrier", value "Saw"
+OK     knob 3 (knobs[2]) -> [3] "Mix", label "Mix", value "100"
+OK     SHIFT knob 1 (shiftKnobs[0]) -> [4] "Attack", label "Attack", value "5"
+OK     SHIFT knob 2 (shiftKnobs[1]) -> [5] "Release", label "Release", value "80"
+OK     SHIFT knob 3 (shiftKnobs[2]) -> [6] "Clarity", label "Clarity", value "65"
+OK     TUI.json: Q-Link group rectangles enclose their controls evenly
+OK     TUI.json: 4 text styles complete (font name, style, height)
+OK     TUI.json: pictures take 4 MB decoded in all (1 file)
+OK     TUI.json: all parameter handles are within 0..6
+OK     TUI.json: image knob_uni.png present
+OK     TUI.json: 1 tab
+OK     Q-Links.json: 1 tab map, all values in range
+OK     no GUI layouts: the MPC desktop software shows TUI.json scaled to 0.57 in the plugin window (docs/desktop-gui.md)
+OK     version.xml uiversion 0.1.0.0
+0 errors, 0 warnings

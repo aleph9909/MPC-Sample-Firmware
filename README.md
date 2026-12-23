@@ -4,6 +4,8 @@ Private development handoff for **Melodee by Kerem Kiliç (Ellic Studio)**, an a
 
 **Current status (2026-12-23):** Smart Warp v0.1 is implemented and reviewed on the host. ARM64 build, private install ZIP, physical MPC Sample validation and final release remain pending. Do not install the source archive or patch on a device.
 
+> **Looking for the Robot-16 vocoder plug-in?** It's a separate effect for the *stock* MPC Sample firmware, with no Melodee needed. Download and install directions: [robot-16/Robot-16/README.md](robot-16/Robot-16/README.md).
+
 ## What we are solving
 
 A friend reported that loop tempo matching often changes pitch drastically (the “chipmunk” effect) and that loops may be interpreted at their half- or double-time BPM. Treat a trimmed single-sample pad as a musical loop, pick a compatible beat count closest to native playback speed, and use Melodee's existing pitch-preserving Seq warp in Stretch mode. Preserve the sample, trim, existing project format and original pitch. Do not introduce effects sequencing, new DSP, plugin work or automatic triplet interpretation.
