@@ -110,4 +110,6 @@ Source code, tests, build steps and test evidence are in
 is built on the MIT-licensed
 [inMusic MPC Plugin Builder SDK](https://github.com/inmusic-software/mpc-plugin-builder-sdk).
 
-The `in-development/` folder holds unrelated, unfinished work. Don't use it.
+The `in-development/` folder holds work that isn't for regular users. It includes a
+[Smart Warp development build](in-development/smart-warp/v0.1-dev-build/README.md) for the Melodee app, which is
+waiting for its first hardware test.

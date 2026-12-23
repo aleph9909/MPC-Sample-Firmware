@@ -1,0 +1,68 @@
+#!/bin/sh
+set -eu
+
+REAL="/usr/bin/aarch64-linux-gnu-g++"
+out=""
+is_exe=1
+expect_o=0
+
+for arg in "$@"; do
+  if [ "$expect_o" -eq 1 ]; then
+    out="$arg"
+    expect_o=0
+    continue
+  fi
+  case "$arg" in
+    -c|-S|-E|-shared|--shared|-r|-M|-MM|-fsyntax-only|\
+    -Wl,-shared|-Wl,--shared|*-Wl,-shared,*|*-Wl,--shared,*)
+      is_exe=0 ;;
+    -o) expect_o=1 ;;
+    -o?*) out="${arg#-o}" ;;
+  esac
+done
+
+if [ "$is_exe" -eq 0 ] || [ -z "$out" ] || [ "$out" = "-" ] || [ "$out" = "/dev/null" ]; then
+  exec "$REAL" "$@"
+fi
+
+n=$#
+expect_o=0
+while [ "$n" -gt 0 ]; do
+  arg="$1"
+  shift
+  n=$((n - 1))
+  if [ "$expect_o" -eq 1 ]; then
+    set -- "$@" "${arg}.aarch64"
+    expect_o=0
+  else
+    case "$arg" in
+      -o)
+        set -- "$@" "-o"
+        expect_o=1
+        ;;
+      -o?*)
+        set -- "$@" "-o${arg#-o}.aarch64"
+        ;;
+      *)
+        set -- "$@" "$arg"
+        ;;
+    esac
+  fi
+done
+
+"$REAL" "$@"
+
+if [ -f "${out}.aarch64" ]; then
+  rm -f -- "$out"
+  cat > "$out" <<'EOF'
+#!/bin/sh
+self="$0"
+case "$self" in
+  */*) ;;
+  *) self=$(command -v -- "$self" 2>/dev/null || printf '%s' "$self") ;;
+esac
+real=$(readlink -f -- "$self" 2>/dev/null || printf '%s' "$self")
+exec /usr/bin/qemu-aarch64-static -L / "${real}.aarch64" "$@"
+EOF
+  chmod 0755 -- "$out"
+fi

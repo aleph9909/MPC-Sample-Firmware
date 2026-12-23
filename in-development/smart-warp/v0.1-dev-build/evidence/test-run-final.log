@@ -1,0 +1,26 @@
+6bed190a89198953af3817eba6197ed4dc25fd535d1b3172ae4b0b202f9be3c0  tree/build/melodee
+suite rc=1
+==== tests/test_melodee.py (246 s) FAILED, exit 1
+==== tests/test_plugin_hosts.py (77 s) FAILED, exit 1
+==== tests/test_schwung_manager.py (89 s) FAILED, exit 1
+==== tests/test_iphone.py (27 s) FAILED, exit 1
+==== test times, 4 at once, 3364 s in all
+26
+PASS [melodee-monkey]
+FAIL [melodee-move-jobs] rc=1
+MOVE_JOBS failed: MIDI FX plug-ins, frozen: a pot asks
+MOVE_JOBS sequencing: 46 checks, 0 failed
+load: 1 samples, 0 instruments (0 files, 0 laid out), 0 failed, 513 ms; threads: read 7, analyse 497, instruments 0, their files 0 ms
+MOVE_JOBS note: a refused save, no factory kit here: LEARN not walked
+MOVE_JOBS failed=1
+FAIL [melodee-record-notes] rc=1
+melodee: no stock app 1.4.0.8 at /usr/bin/MPC Sample: Spring Reverb runs without its spring
+RECORD_NOTES failed: a long phrase settles
+RECORD_NOTES failed: its last 60 s: 1 bars, 2 notes
+RECORD_NOTES failed: every clip full: Busy
+RECORD_NOTES failed=3
+PASS [melodee-preview]
+PASS [melodee-move-preview]
+restored 6bed190a89198953af3817eba6197ed4dc25fd535d1b3172ae4b0b202f9be3c0
+post rc=1
+6bed190a89198953af3817eba6197ed4dc25fd535d1b3172ae4b0b202f9be3c0  tree/build/melodee

@@ -1,0 +1,116 @@
+From d6f34ae47d0b0a28184e6ab3775b4fd2418f0ed7 Mon Sep 17 00:00:00 2001
+From: "vrtrx-developer[bot]"
+ <362168331+vrtrx-developer[bot]@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 16:51:41 -0500
+Subject: [PATCH 3/3] fix(sampler): Smart Warp knob card text fits (whole
+ percent, compact beats)
+
+Upstream --melodee-preview reported text_issues=2 on the TUNE card:
+juce::String(x, 0) printed full precision ("11.2319%"), squeezing "8 beats".
+Percent now rounds to a whole number via smart_warp_percent(); the beat
+count shortens to "bt" only when a 3+ digit percent needs the room.
+Regression checks in tests/smart_warp.cpp (fail on the old header).
+
+Authored by Neon via T3 (card t_e46886be); applied and verified by VRTRX.
+---
+ src/melodee/pages/common.cpp   |  9 +++++++--
+ src/melodee/shell/smart_warp.h | 14 ++++++++++++++
+ tests/smart_warp.cpp           | 14 ++++++++++++++
+ 3 files changed, 35 insertions(+), 2 deletions(-)
+
+diff --git a/src/melodee/pages/common.cpp b/src/melodee/pages/common.cpp
+index 5c6ae95c..53709464 100644
+--- a/src/melodee/pages/common.cpp
++++ b/src/melodee/pages/common.cpp
+@@ -8,6 +8,7 @@
+ #include "melodee/shell/note_repeat.h"
+ #include "melodee/shell/features.h"
+ #include "melodee/shell/app_profile.h"
++#include "melodee/shell/smart_warp.h"
+ #include "melodee/shell/key_marks.h"
+ #include "melodee/shell/pad_bank.h"
+ #include "melodee/shell/pad_job.h"
+@@ -780,19 +781,23 @@ void describe_card(const Snapshot& s, const Binding& b, ui::KnobCard& c) {
+         if (warp == warp_seq) {
+             const auto& t = s.track();
+             const auto& pad = t.pads[t.last_pad % sampler_pads];
+-            c.value = smart && pad.beats ? juce::String(unsigned(pad.beats)) + " beats" : "Seq";
++            std::string unit;
+             if (t.engine == EngineKind::Sampler && s.sample.frames) {
+                 uint32_t end = pad.end ? pad.end : s.sample.frames;
+                 const uint32_t frames = smart ? region_frames(pad, s.sample.frames) : end > pad.start ? end - pad.start : 0;
+                 const double own = pad.beats && frames ? pad.beats * 600.0 * dsp::model_rate / frames : pad.own_tempo;
+                 const double now = smart ? (s.warp_tempo ? s.warp_tempo : s.tempo) : s.project.tempo;
+                 const double speed = own > 0 && now > 0 ? now / own : 1;
+-                if (smart && own > 0 && now > 0) c.unit = juce::String(100 * speed, 0) + "%";
++                if (smart && own > 0 && now > 0) {
++                    unit = melodee::smart_warp_percent(speed);
++                    c.unit = juce::String(unit);
++                }
+                 if (speed > 2 || speed < 0.5) {
+                     if (!smart) c.unit = juce::String::fromUTF8("\xc3\x97") + juce::String(1 / speed, 1);
+                     c.shade = ui::colour::amber;
+                 }
+             }
++            c.value = smart && pad.beats ? juce::String(melodee::smart_warp_beats(unsigned(pad.beats), unit)) : juce::String("Seq");
+         }
+         else if (warp == warp_off) c.value = "Off";
+         else { c.value = juce::String(int(warp)); c.unit = "%"; }
+diff --git a/src/melodee/shell/smart_warp.h b/src/melodee/shell/smart_warp.h
+index d3f65e0c..f9a042b1 100644
+--- a/src/melodee/shell/smart_warp.h
++++ b/src/melodee/shell/smart_warp.h
+@@ -6,6 +6,7 @@
+ #include <cstdint>
+ #include <initializer_list>
+ #include <limits>
++#include <string>
+ 
+ namespace melodee {
+ 
+@@ -63,4 +64,17 @@ inline SmartWarpFit smart_warp_fit(uint32_t frames, unsigned detected, unsigned
+     return best;
+ }
+ 
++inline std::string smart_warp_percent(double speed) {
++    if (!std::isfinite(speed) || speed <= 0.0) return {};
++    const double pct = std::round(speed * 100.0);
++    if (!std::isfinite(pct) || pct >= 1e9) return {};
++    return std::to_string(static_cast<long long>(pct)) + "%";
++}
++
++inline std::string smart_warp_beats(unsigned beats, const std::string& unit = {}) {
++    if (!beats) return "Seq";
++    const bool compact = unit.size() >= (beats >= 10 ? 4u : 5u);
++    return std::to_string(beats) + (compact ? " bt" : " beats");
++}
++
+ } // namespace melodee
+diff --git a/tests/smart_warp.cpp b/tests/smart_warp.cpp
+index 069871dc..bd62935d 100644
+--- a/tests/smart_warp.cpp
++++ b/tests/smart_warp.cpp
+@@ -16,6 +16,20 @@ static void expect(SmartWarpFit fit, unsigned beats, double speed, bool estimate
+ }
+ 
+ int main() {
++    assert(smart_warp_percent(0.9333) == "93%");
++    assert(smart_warp_percent(0.112319) == "11%");
++    assert(smart_warp_percent(0.995) == "100%");
++    assert(smart_warp_percent(4.0) == "400%");
++    assert(smart_warp_percent(0.0).empty());
++    assert(smart_warp_percent(-1.0).empty());
++    assert(smart_warp_percent(std::numeric_limits<double>::quiet_NaN()).empty());
++    assert(smart_warp_beats(8, "11%") == "8 beats");
++    assert(smart_warp_beats(8, "400%") == "8 beats");
++    assert(smart_warp_beats(16, "93%") == "16 beats");
++    assert(smart_warp_beats(64, "400%") == "64 bt");
++    assert(smart_warp_beats(64, "100%") == "64 bt");
++    assert(smart_warp_beats(8, "1000%") == "8 bt");
++    assert(smart_warp_beats(0, "100%") == "Seq");
+     // 75 BPM read as 150, rather than sped up 87% to 140.
+     expect(smart_warp_fit(frames(4, 75), 750, 1400), 8, 140.0 / 150);
+     // Double-time detector, half-time project.
+-- 
+2.47.3
+
