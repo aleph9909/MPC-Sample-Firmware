@@ -1,0 +1,33 @@
+#!/bin/sh
+set -eu
+
+# Symlinked in /opt/cross/xbin/ as:
+#   gcc cc g++ c++ cpp strip ar ranlib nm objcopy objdump readelf ld
+# /usr/bin/x86_64-linux-gnu-gcc remains directly reachable as HOSTCC.
+tool="${0##*/}"
+
+case "$tool" in
+  cc)  target="gcc" ;;
+  c++) target="g++" ;;
+  ld)
+    # Prevent HOSTCC (x86_64) or armhf bridge link steps from hitting aarch64 ld
+    for arg in "$@"; do
+      case "$arg" in
+        elf_x86_64|elf_i386|elf32_x86_64)
+          exec /usr/bin/x86_64-linux-gnu-ld "$@" ;;
+        armelf_linux_eabi)
+          exec /usr/bin/arm-linux-gnueabihf-ld "$@" ;;
+      esac
+    done
+    target="ld"
+    ;;
+  gcc|g++|cpp|strip|ar|ranlib|nm|objcopy|objdump|readelf)
+    target="$tool"
+    ;;
+  *)
+    printf 'xbin/_dispatch: unsupported tool: %s\n' "$tool" >&2
+    exit 127
+    ;;
+esac
+
+exec "/usr/bin/aarch64-linux-gnu-${target}" "$@"

@@ -1,6 +1,6 @@
 # MPC Sample Firmware — Melodee Smart Warp
 
-> ⚠️ **ONGOING DEVELOPMENT — DO NOT USE.** This folder is unfinished work on a Melodee time-stretch feature. It is not built, not tested on hardware, and has nothing to do with the Robot-16 vocoder. Don't install anything from here on an MPC. If you want the vocoder, go back to the [main README](../../README.md).
+> ⚠️ **HISTORICAL HAND-OFF MATERIAL — DO NOT INSTALL ANYTHING FROM THIS FOLDER.** The tested Smart Warp v0.1 development build (for testers, hardware test pending) is in [`v0.1-dev-build/`](v0.1-dev-build/README.md). The rest of this folder is the earlier hand-off it was built from. It has nothing to do with the Robot-16 vocoder; for the vocoder, go back to the [main README](../../README.md).
 >
 > Paths in this folder are relative to `in-development/smart-warp/`. The scripts find their files on their own.
 

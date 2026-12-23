@@ -1,0 +1,38 @@
+#!/bin/sh
+set -eu
+
+tool=${0##*/}
+
+case "$tool" in
+  gcc|cc)  exec /opt/cross/xtest-cc "$@" ;;
+  g++|c++) exec /opt/cross/xtest-cxx "$@" ;;
+  file)    target=/usr/bin/file ;;
+  strip|readelf|nm|objdump|objcopy)
+    target="/usr/bin/aarch64-linux-gnu-${tool}"
+    ;;
+  *)
+    echo "_tdispatch: unsupported tool: $tool" >&2
+    exit 127
+    ;;
+esac
+
+is_launcher() {
+  [ -n "$1" ] && [ -f "${1}.aarch64" ] && [ -f "$1" ] || return 1
+  first_line=""
+  IFS= read -r first_line < "$1" 2>/dev/null || true
+  [ "$first_line" = "#!/bin/sh" ]
+}
+
+n=$#
+while [ "$n" -gt 0 ]; do
+  arg=$1
+  shift
+  if is_launcher "$arg"; then
+    set -- "$@" "${arg}.aarch64"
+  else
+    set -- "$@" "$arg"
+  fi
+  n=$((n - 1))
+done
+
+exec "$target" "$@"
