@@ -2,8 +2,8 @@
 
 The first implementation and native tests are complete. Do not rewrite it
 without a verified defect. Use a separate Kanban supervisor and independent
-review session, respecting global concurrency limits. No changes to the
-active Smart Warp project (this branch is deliberately separate).
+review session, respecting global concurrency limits. No changes under
+`in-development/`.
 
 1. Verify SHA256SUMS. Run prepare-sdk.sh in an isolated fresh destination.
    Read SDK AGENTS.md and applicable skills. Confirm the plugin UID VmEH

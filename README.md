@@ -1,39 +1,113 @@
-# MPC Sample Firmware — Melodee Smart Warp
+# Robot-16 Vocoder for the Akai MPC Sample
 
-Private development handoff for **Melodee by Kerem Kiliç (Ellic Studio)**, an alternative application for the Akai MPC Sample. This is not a modified Akai stock firmware image. It is intended to boot from a microSD card through Melodee's documented autorun mechanism.
+Robot-16 is a 16-band robot-voice vocoder that runs on a **stock Akai MPC
+Sample**. Plug in a mic, sing or talk, and it comes out as a classic
+electro/robot voice. It needs no extra synth, keyboard, MIDI or sidechain;
+the carrier is built in and you set its pitch with a knob.
 
-**Current status (2026-12-23):** Smart Warp v0.1 is implemented and reviewed on the host. ARM64 build, private install ZIP, physical MPC Sample validation and final release remain pending. Do not install the source archive or patch on a device.
+- **Download:** [`robot-16-0.1.0-mpc.zip`](robot-16/release/robot-16-0.1.0-mpc.zip)
+- **SHA-256:** see [`robot-16-0.1.0-mpc.zip.sha256`](robot-16/release/robot-16-0.1.0-mpc.zip.sha256)
+- **Works on:** MPC Sample with stock firmware **1.4.0 or later**
+- **Status:** v0.1.0, first hardware-test release. Tested on a computer and in
+  an emulator of the MPC's ARM64 processor, but **not yet confirmed on a
+  physical MPC Sample**. Save your work and don't use it for a show until
+  you've tried it yourself.
 
-> **Looking for the Robot-16 vocoder plug-in?** It's a separate effect for the *stock* MPC Sample firmware, with no Melodee needed. Download and install directions: [robot-16/Robot-16/README.md](robot-16/Robot-16/README.md).
+## What you need
 
-## What we are solving
+- An Akai MPC Sample running firmware **1.4.0 or newer**. Update it from
+  Akai if needed; older firmware can't load plug-ins.
+- A microSD card in the MPC Sample. Back up anything important on it first.
+- A USB cable and a Mac or Windows computer.
 
-A friend reported that loop tempo matching often changes pitch drastically (the “chipmunk” effect) and that loops may be interpreted at their half- or double-time BPM. Treat a trimmed single-sample pad as a musical loop, pick a compatible beat count closest to native playback speed, and use Melodee's existing pitch-preserving Seq warp in Stretch mode. Preserve the sample, trim, existing project format and original pitch. Do not introduce effects sequencing, new DSP, plugin work or automatic triplet interpretation.
+You don't need any other software. You also don't need to install Melodee
+or change the MPC's firmware.
 
-Example: a four-beat 75 BPM loop is 3.2 seconds. At 140 BPM, interpret it as eight beats at an implied 150 BPM, play at 93.33% native speed, and fit to 3.429 s without changing pitch.
+## Install
 
-## Start here
+1. **Download** [`robot-16-0.1.0-mpc.zip`](robot-16/release/robot-16-0.1.0-mpc.zip)
+   (on GitHub, click the link, then the **Download raw file** button) and
+   unzip it. You'll get a folder named exactly
+   **`Vulgent - VST - Robot-16`**, plus `INSTALL.txt` and `README.md`.
+2. **Turn on plug-in support** on the MPC Sample (one-time setting):
+   open **MIDI Config**, find the **Dev Enhancements (Beta)** section, turn
+   on **Dev Enhancements (Beta)**, then turn on **Custom Plug-In Support**.
+3. **Connect the MPC Sample** to your computer with USB. From the
+   **Project** screen, enter **SD Card Access** mode. The microSD card shows
+   up as a drive on your computer.
+4. **Make the plug-in folder:** at the top level of the SD card, create a
+   folder named exactly **`VST2 Plugins`** (if it isn't there already).
+5. **Copy the whole `Vulgent - VST - Robot-16` folder** into `VST2 Plugins`.
+   Don't rename it or copy only part of it. It should look like this:
 
-1. Read [VRTRX_NEXT.md](VRTRX_NEXT.md), [AGENTS.md](AGENTS.md) and the original [worker test report](docs/melodee-smart-warp-v0.1-test-report.md).
-2. Run `bash scripts/prepare-source.sh /absolute/path/to/new/melodee-worktree` on the build machine. It checks the final patch and reconstructs the Git tree from the exact upstream revision and pinned submodules. The final patch is a two-commit mail series; **do not apply the starter patch as well**.
-3. Build and test with the upstream scripts in the resulting clone, then follow the [hardware guide](docs/melodee-smart-warp-v0.1-hardware-guide.md). Record all results before distributing the test ZIP.
+   ```
+   SD card/
+   └── VST2 Plugins/
+       └── Vulgent - VST - Robot-16/
+           ├── plugin.json
+           ├── version.xml
+           ├── VST/
+           └── ...
+   ```
 
-## Files and provenance
+6. **Eject the SD card on your computer first**, then exit **SD Card Access**
+   mode on the MPC Sample. If you skip ejecting, the copy may be incomplete.
+7. Open **FX Select** (Knob FX or Input FX). **Robot-16** appears at the
+   bottom of the list, after the built-in effects. If it doesn't, restart
+   the MPC Sample.
 
-- `patches/melodee-smart-warp-v0.1.patch`: authoritative worker patch series.
-- `docs/`: unmodified worker test report and hardware guide, plus upstream Looper design and independent review context.
-- `archive/starter/`: original starter patch and worker brief/kit (historical; superseded).
-- `artifacts/`: complete original source snapshot in two binary parts; see [reconstruction instructions](artifacts/README.md) and checksums. It includes pinned submodule trees but no Git metadata. It is for reference/recovery, not the normal build path.
-- `SHA256SUMS`: verified hashes of original deliverables.
+> The `INSTALL.txt` inside the ZIP is generic text from Akai's plug-in SDK
+> written for the bigger MPCs. Its *Preferences › Enhancements* menu path
+> does not exist on the MPC Sample. Follow the steps above instead.
 
-Upstream: https://github.com/keremimo/melodee-sample  
-Base revision: `3914525b5b3587eb549872248510c6f1ef267ec0`.  
-Worker final commit: `ee0b6a42bd4e1f76475d6e02c46df7586c9904cd`. A replay with a different committer may change commit IDs; verify the resulting tree and content.
+## Using it
 
-## Scope: sampler vs Looper
+Pick **Robot-16** as an Input FX to vocode your mic live, or as a Knob FX on
+recorded vocals. Mono microphone input works best.
 
-This work improves a sample played from a kit pad, including a loop committed to a pad. It does **not** replace or alter Melodee's separate live four-track Looper, which already has quantized recording, tempo following and pitch-preserving stretch. See [upstream Looper design](docs/upstream-looper-design.md). If a later physical test shows a different issue inside that live Looper, document it separately before proposing another change.
+| Knob | Normal | With SHIFT held |
+|---|---|---|
+| K1 | **Pitch**: carrier note, C2–C5 in semitones (default C3) | **Attack**: 1–40 ms (default 5 ms) |
+| K2 | **Carrier**: Saw / Pulse / Noise (default Saw) | **Release**: 10–300 ms (default 80 ms) |
+| K3 | **Mix**: dry ↔ robot, 0–100% (default 100%) | **Clarity**: 0–100% (default 65%) |
 
-## Credit and distribution
+Tips:
 
-Retain original author credits, copyright and SPDX notices. Melodee's shell is AGPL-3.0-only; submodules have their own licenses. The original boot logo and backdrop are excluded from AGPL and must be replaced before any public fork release per upstream instructions. This repo is private; do not publish source snapshots, release ZIPs or boot art publicly, push to upstream, or use upstream signing secrets. No authorization to flash hardware or provision paid infrastructure.
+- **Pitch** sets the robot's note. It doesn't follow MIDI or the pads on the
+  MPC Sample, and it has no effect on the **Noise** carrier, which gives a
+  whispery robot.
+- Raise **Clarity** if words like "s", "t" and "k" are hard to make out.
+- Short **Attack** and **Release** sound choppy and robotic. Longer ones
+  sound smoother.
+- At **Mix 0%** you hear your untouched input.
+- The **Noise** carrier is quieter than Saw and Pulse by design.
+
+## Update or uninstall
+
+- **Update:** repeat steps 3–6 and replace the old `Vulgent - VST - Robot-16`
+  folder with the new one.
+- **Uninstall:** in SD Card Access mode, delete the `Vulgent - VST - Robot-16`
+  folder from `VST2 Plugins`, eject, and exit SD Card Access. Nothing else on
+  the MPC changes. Projects that used Robot-16 still open, without the effect.
+
+## Troubleshooting
+
+- **Robot-16 isn't in the FX list:** check both Dev Enhancements switches
+  are on, the folder name is exactly `Vulgent - VST - Robot-16`, and it's
+  directly inside `VST2 Plugins` at the top of the SD card, not nested in
+  another folder. Then restart the MPC Sample.
+- **Silence or very quiet output:** make sure there's input signal, Mix
+  isn't at 0%, and try the Saw carrier.
+- **Glitches or freezes:** remove the folder as described above. Third-party
+  plug-ins aren't supported by Akai/inMusic, so please report problems here
+  instead.
+
+## For developers
+
+Source code, tests, build steps and test evidence are in
+[`robot-16/`](robot-16/). See
+[Build from source](robot-16/Robot-16/README.md#build-from-source). Robot-16
+is built on the MIT-licensed
+[inMusic MPC Plugin Builder SDK](https://github.com/inmusic-software/mpc-plugin-builder-sdk).
+
+The `in-development/` folder holds unrelated, unfinished work. Don't use it.
