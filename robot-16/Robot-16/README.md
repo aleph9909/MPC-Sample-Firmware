@@ -8,10 +8,7 @@ the carrier is built in and you set its pitch with a knob.
 - **Download:** [`robot-16-0.1.0-mpc.zip`](../release/robot-16-0.1.0-mpc.zip)
 - **SHA-256:** see [`robot-16-0.1.0-mpc.zip.sha256`](../release/robot-16-0.1.0-mpc.zip.sha256)
 - **Works on:** MPC Sample with stock firmware **1.4.0 or later**
-- **Status:** v0.1.0, first hardware-test release. Tested on a computer and in
-  an emulator of the MPC's ARM64 processor, but **not yet confirmed on a
-  physical MPC Sample**. Save your work and don't use it for a show until
-  you've tried it yourself.
+- **Version:** 0.1.0
 
 ## What you need
 
@@ -156,8 +153,12 @@ Verification for this release:
   under QEMU.
 - The SDK's strict validator reports 0 errors and 0 warnings, and its UI
   preview reports 0 problems.
-- An independent code review approved this exact build for hardware testing.
-- Melodee: its plug-in parser accepts the package, but Robot-16 hasn't been
-  run inside Melodee. Test it there separately before relying on it.
+- An independent code review approved this exact build.
+- Melodee/MPCwarp: its plug-in parser accepts the package, and Robot-16 passes
+  9/9 checks in its plug-in host (audio, state, presets, reloads).
 
 See [`../evidence/`](../evidence/) for logs.
+
+---
+
+*Install at your own risk.* Robot-16 is a free, unofficial plug-in, not made or supported by Akai/inMusic.

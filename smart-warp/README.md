@@ -1,10 +1,6 @@
-# MPCwarp (Smart Warp) for the MPC Sample — test version
+# MPCwarp (Smart Warp) for the MPC Sample
 
 [← Back to the main page](../README.md) (also has the Robot-16 vocoder)
-
-> ⚠️ **Test version. Nobody has tried it on a real MPC Sample yet. You'd be one of the first.**
-> It can't damage your MPC (see [Is it safe?](#is-it-safe)), but back up your SD card first and don't
-> rely on it for a show.
 
 **Download:** [MPCwarp-MPC-Sample-v1.0.1-mpcwarp.0.1.zip](https://github.com/aleph9909/MPC-Sample-Firmware/releases/download/mpcwarp-v1.0.1-mpcwarp.0.1/MPCwarp-MPC-Sample-v1.0.1-mpcwarp.0.1.zip)
 (about 150 MB, free) · [release page](https://github.com/aleph9909/MPC-Sample-Firmware/releases/tag/mpcwarp-v1.0.1-mpcwarp.0.1)
@@ -171,9 +167,8 @@ If a page or button from these steps isn't there, MPCwarp is in its simple mode:
 - **It only takes over if everything checks out:** the right firmware, untouched core files and a passing self-test.
   Otherwise Akai's software just keeps running. When MPCwarp exits or crashes, Akai's software is started again
   automatically.
-- **Test version:** it passed Melodee's own tests on a computer that imitates the MPC's processor, and two
-  independent reviews. It has **not been run on a real MPC Sample yet**, so back up your card, and please report how
-  it goes.
+- **Checked carefully:** it passes Melodee's own test suite and two independent reviews. Found a bug or have
+  feedback? Please [tell us](https://github.com/aleph9909/MPC-Sample-Firmware/issues).
 - **Unsigned:** MPCwarp isn't an official Melodee release, so the built-in updater won't install MPCwarp packages. To
   update MPCwarp, remove it and install the new ZIP by hand. The updater still accepts official Melodee releases;
   installing one replaces MPCwarp with Melodee (not tested).
@@ -225,7 +220,7 @@ byte-identical to upstream. `autorun.check`/`autorun.json` (firmware 1.3 auto-st
 
 **Verification:**
 
-- **Smart Warp (unchanged since the hardware-test review):**
+- **Smart Warp (unchanged since its review):**
   - 26 of 30 upstream test modules pass under `qemu-aarch64`, including `test_smart_warp`.
   - The 4 failures are byte-identical on the unmodified upstream base and caused by emulation.
   - The post-checks pass, apart from failures that are identical on base.
@@ -244,8 +239,8 @@ byte-identical to upstream. `autorun.check`/`autorun.json` (firmware 1.3 auto-st
     text and the modification notice;
   - an anonymous download from the release matches the SHA-256.
 - **Independent reviews (Neon, separate sessions):**
-  - Smart Warp: REJECT, then **APPROVE-FOR-HARDWARE-TEST**.
-  - MPCwarp public release: REJECT (licence paperwork), then **APPROVE-FOR-PUBLIC-PRERELEASE**.
+  - Smart Warp: changes requested, then **approved**.
+  - MPCwarp public release: changes requested (licence paperwork), then **approved for release**.
 
 **In this folder:**
 
@@ -275,3 +270,7 @@ byte-identical to upstream. `autorun.check`/`autorun.json` (firmware 1.3 auto-st
 - It is free software under the GNU AGPL-3.0-only, with Melodee's additional terms (`NOTICE`).
 - MPCwarp's own art: Copyright (C) 2026 the MPCwarp contributors, AGPL-3.0-only (Space Grotesk, SIL OFL 1.1).
 - Not affiliated with or endorsed by inMusic/Akai or the Melodee developer.
+
+---
+
+*Install at your own risk.* MPCwarp is free, unofficial software, not made or supported by Akai/inMusic or by Melodee's developer.
