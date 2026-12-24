@@ -1,0 +1,42 @@
+From cd0d0af0f0c2e6835b11b2fe985ee922d79c3754 Mon Sep 17 00:00:00 2001
+From: "vrtrx-developer[bot]"
+ <362168331+vrtrx-developer[bot]@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 19:58:13 -0500
+Subject: [PATCH 7/8] tests: web page may link to the AGPL s13 source offer
+ (fetches nothing)
+
+Authored by Neon via T3 (card t_8a572137).
+---
+ tests/test_web_server.py | 16 ++++++++++++----
+ 1 file changed, 12 insertions(+), 4 deletions(-)
+
+diff --git a/tests/test_web_server.py b/tests/test_web_server.py
+index a396863f..e81f9bce 100644
+--- a/tests/test_web_server.py
++++ b/tests/test_web_server.py
+@@ -200,10 +200,18 @@ class ModulesPageTests(unittest.TestCase):
+         self.assertEqual(re.findall(r"<script\b[^>]*>([^<]+)</script>", page), [])
+         self.assertIn('<script src="/modules.js" defer></script>', page)
+         self.assertIsNone(re.search(r"\son[a-z]+\s*=", page))
+-        # Offline: no font, script, style or image from anywhere but the MPC (the scripts' own addresses below); the one
+-        # address written in the page is the MPC's own, for after internet sharing is turned on.
+-        for attribute, address in re.findall(r"""\b(src|href|action)\s*=\s*["']?((?:https?:)?//[^"'\s>]*)""", page):
+-            self.assertEqual((attribute, address), ("href", "http://melodee.local/modules"))
++        # Offline: no font, script, style or image from anywhere but the MPC (the scripts' own addresses below); the
++        # only written addresses are the MPC's own (for after internet sharing is turned on) and the AGPL-3.0 section
++        # 13 source offer (an <a href> user-opened link that fetches nothing; CSP default-src 'self' blocks fetches).
++        external = set(re.findall(r"""\b(src|href|action)\s*=\s*["']?((?:https?:)?//[^"'\s>]*)""", page))
++        self.assertLessEqual(
++            external,
++            {
++                ("href", "http://melodee.local/modules"),
++                ("href", "https://github.com/aleph9909/MPC-Sample-Firmware"),
++            },
++        )
++        self.assertIn(("href", "http://melodee.local/modules"), external)
+         css = self.text("/app.css")
+         self.assertIsNone(re.search(r"url\(\s*['\"]?(https?:)?//", css))
+         self.assertNotIn("@import", css)
+-- 
+2.47.3
+

@@ -1,0 +1,76 @@
+From a2f00f2736a082d012f4e436380195ebcc02a1d9 Mon Sep 17 00:00:00 2001
+From: "vrtrx-developer[bot]"
+ <362168331+vrtrx-developer[bot]@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 20:00:31 -0500
+Subject: [PATCH 8/8] MPCwarp: drop Melodee logo artwork from the tree
+ (wordmark, promo image)
+
+Melodee NOTICE item 3 grants no rights to Melodee's logo; a public MPCwarp
+download (including the source archive) must not carry it. README header
+names MPCwarp and credits Melodee; dead logo() reader removed.
+---
+ README.md           | 10 +++++++---
+ tools/web_bundle.py | 27 ---------------------------
+ 2 files changed, 7 insertions(+), 30 deletions(-)
+
+diff --git a/README.md b/README.md
+index 93de70fc..2939b6c7 100644
+--- a/README.md
++++ b/README.md
+@@ -1,8 +1,12 @@
+-<h1 align="center"><img src="docs/images/melodee-wordmark.png" alt="Melodee" width="404"></h1>
++<h1 align="center"><img src="docs/images/mpcwarp-wordmark.png" alt="MPCwarp" width="298"></h1>
+ 
+-<p align="center">A 16-track groovebox for the Akai MPC Sample</p>
++<p align="center">MPCwarp: Melodee with Smart Warp, for the Akai MPC Sample</p>
+ 
+-![Melodee screens on the MPC Sample](docs/images/melodee-promo.png)
++> **MPCwarp is a modified version of Melodee** (Smart Warp added; see [MPCWARP-CHANGES.md](MPCWARP-CHANGES.md)).
++> Based on Melodee by Kerem Kilic (Ellic Studio). Copyright (C) 2026 Kerem Kilic (Ellic Studio).
++> The rest of this README is Melodee's, describing Melodee's features; report MPCwarp problems at
++> https://github.com/aleph9909/MPC-Sample-Firmware/issues, not to Melodee. Melodee's logo and boot art are not
++> included in MPCwarp.
+ 
+ Melodee is a 16-track groovebox for the **Akai MPC Sample**. It runs on the
+ MPC in place of the stock app, started from the microSD card. Each pad is a
+diff --git a/tools/web_bundle.py b/tools/web_bundle.py
+index 821e0e04..79e4b516 100644
+--- a/tools/web_bundle.py
++++ b/tools/web_bundle.py
+@@ -290,33 +290,6 @@ def write_png(width, height, rows, plte, trns):
+     return out + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b"")
+ 
+ 
+-def logo(scale_to):
+-    """docs/images/melodee-wordmark.png (the art drawn 4x) as the word alone, no dash at either side, at
+-    `scale_to` screen pixels for each of the art's pixels: every art pixel a square block, nothing smoothed."""
+-    width, height, rows, plte, trns = read_png(DOCS / "images/melodee-wordmark.png")
+-    seen = lambda v: v >= len(trns) or trns[v] > 0
+-    art = 4
+-    w, h = width // art, height // art
+-    grid = [[rows[y * art][x * art] for x in range(w)] for y in range(h)]
+-    # The dashes sit in a band of rows in the middle; the word reaches above or below it in every column but the
+-    # dashes'. From each side, the columns whose pixels all lie in the band are dash (or the gap before the word).
+-    left_band = {y for y in range(h) if any(seen(grid[y][x]) for x in range(w // 8))}
+-    def dash(x):
+-        ys = [y for y in range(h) if seen(grid[y][x])]
+-        return all(y in left_band for y in ys)
+-    first = 0
+-    while first < w and dash(first):
+-        first += 1
+-    last = w - 1
+-    while last > first and dash(last):
+-        last -= 1
+-    top = next(y for y in range(h) if any(seen(grid[y][x]) for x in range(first, last + 1)))
+-    bottom = next(y for y in range(h - 1, -1, -1) if any(seen(grid[y][x]) for x in range(first, last + 1)))
+-    cut = [row[first:last + 1] for row in grid[top:bottom + 1]]
+-    big = [bytes(v for v in row for _ in range(scale_to)) for row in cut for _ in range(scale_to)]
+-    return write_png(len(cut[0]) * scale_to, len(cut) * scale_to, big, plte, trns), (len(cut[0]), len(cut))
+-
+-
+ def main():
+     out_path = Path(sys.argv[1])
+     files, images = {}, set()
+-- 
+2.47.3
+
