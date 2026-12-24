@@ -1,6 +1,6 @@
 # MPC Sample Firmware — Melodee Smart Warp
 
-> ⚠️ **HISTORICAL HAND-OFF MATERIAL — DO NOT INSTALL ANYTHING FROM THIS FOLDER.** The tested Smart Warp v0.1 development build (for testers, hardware test pending) is in [`v0.1-dev-build/`](v0.1-dev-build/README.md). The rest of this folder is the earlier hand-off it was built from. It has nothing to do with the Robot-16 vocoder; for the vocoder, go back to the [main README](../../README.md).
+> ⚠️ **HISTORICAL HAND-OFF MATERIAL — DO NOT INSTALL ANYTHING FROM THIS FOLDER.** The tested Smart Warp test version, with its step-by-step guide, is in [`smart-warp/`](../../smart-warp/README.md) at the top of the repository. This folder is the earlier hand-off it was built from. For everything you can install, see the [main page](../../README.md).
 >
 > Paths in this folder are relative to `in-development/smart-warp/`. The scripts find their files on their own.
 
