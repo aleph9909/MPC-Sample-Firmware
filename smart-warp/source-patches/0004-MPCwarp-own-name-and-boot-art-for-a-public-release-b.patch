@@ -1,0 +1,374 @@
+From 717b62621cded2e82d4d4390bf1fc347d1951b5d Mon Sep 17 00:00:00 2001
+From: "vrtrx-developer[bot]"
+ <362168331+vrtrx-developer[bot]@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 19:30:26 -0500
+Subject: [PATCH 4/8] MPCwarp: own name and boot art for a public release
+ (based on Melodee)
+
+Per Melodee NOTICE items 1-3 and THIRD_PARTY.md (Boot art):
+- boot logo and backdrop replaced with MPCwarp art via tools/boot_art.py
+  (Space Grotesk, SIL OFL 1.1); Melodee art is no longer in the build;
+- credits page shows MPCwarp plus the required attribution lines
+  "Based on Melodee by Kerem Kilic (Ellic Studio)" / copyright;
+- installed-version lines and the screen reader say MPCwarp;
+- release README, THIRD_PARTY.md and SOURCE_URL describe the fork.
+Data folder, plug-in host names, melodee.local and update-target names
+are unchanged for compatibility and truthfulness.
+
+UI edits authored by Neon via T3 (card t_5151762e); art, docs and
+verification by VRTRX.
+---
+ THIRD_PARTY.md                      |  24 +++--
+ release/README.txt                  | 138 +++++++++++++---------------
+ src/melodee/pages/overlays.cpp      |   2 +-
+ src/melodee/pages/settings_page.cpp |  12 ++-
+ src/melodee/shell/screen_reader.cpp |   2 +-
+ tools/boot_art.py                   |  21 ++---
+ tools/make_release.py               |   2 +-
+ 7 files changed, 98 insertions(+), 103 deletions(-)
+
+diff --git a/THIRD_PARTY.md b/THIRD_PARTY.md
+index 917fd312..679a004b 100644
+--- a/THIRD_PARTY.md
++++ b/THIRD_PARTY.md
+@@ -2,19 +2,23 @@
+ 
+ ## Project licence
+ 
+-Melodee: Copyright (C) 2026 Kerem Kilic (Ellic Studio), AGPL-3.0-only. The
+-full text is in `LICENSE`.
++MPCwarp is a modified version of Melodee (Smart Warp added). Melodee:
++Copyright (C) 2026 Kerem Kilic (Ellic Studio), AGPL-3.0-only, with the
++additional terms in `NOTICE`. The full text is in `LICENSE`.
+ 
+ ## Boot art
+ 
+-The boot animation's two images are not covered by the AGPL, and neither
+-is licensed with this code:
+-
+-- The Melodee logo (`src/melodee/ui/boot_logo.cpp`): Copyright (C) 2026
+-  Kerem Kilic (Ellic Studio), all rights reserved.
+-- The night city backdrop (`src/melodee/ui/boot_backdrop.cpp`): Copyright
+-  (C) Yasmine Elsen (https://www.smallcutekitty.net), all rights reserved.
+-  Made for Kerem Kilic (Ellic Studio), the only one permitted to use it.
++MPCwarp does not contain Melodee's boot art. As Melodee's terms below
++require for a public release, both images were replaced with MPCwarp's own
++(`tools/boot_art.py`): the word "MPCwarp" and "based on Melodee" set in the
++Space Grotesk typeface (SIL Open Font License 1.1) over a plain dark
++backdrop, made for MPCwarp and distributed with it under the AGPL-3.0.
++
++Melodee's own boot art, for reference: the Melodee logo (Copyright (C) 2026
++Kerem Kilic (Ellic Studio), all rights reserved) and the night city
++backdrop (Copyright (C) Yasmine Elsen (https://www.smallcutekitty.net), all
++rights reserved, made for Kerem Kilic (Ellic Studio), the only one
++permitted to use it). Neither is licensed with this code.
+ 
+ A fork may keep both files as they are. No public release of a fork, or of
+ any other project built from this code (a binary, an SD card zip, an image
+diff --git a/release/README.txt b/release/README.txt
+index ea24f1fa..142d0727 100644
+--- a/release/README.txt
++++ b/release/README.txt
+@@ -1,120 +1,109 @@
+-Melodee {version} for the Akai MPC Sample
++MPCwarp {version} for the Akai MPC Sample
+ ==========================================
+ 
+-Melodee is a 16-track groovebox that runs on the MPC Sample in place of the
+-stock app: one track per pad, each a kit of samples, a sampled instrument
+-(keygroup), a VST3, LV2, CLAP or VST2 instrument, a MIDI track or an audio
+-track. Patterns, sequences and a song, a looper, a mixer and effect chains
+-that take plug-in effects.
++MPCwarp is a modified version of Melodee with one feature added: Smart Warp.
+ 
+-Melodee changes nothing on the MPC itself, only files on the microSD card.
++  Based on Melodee by Kerem Kilic (Ellic Studio)
++  Copyright (C) 2026 Kerem Kilic (Ellic Studio)
++
++MPCwarp is not Melodee and is not made, endorsed or supported by Melodee's
++author. Please report problems with MPCwarp to MPCwarp (see below), not to
++Melodee.
++
++What it is: a 16-track groovebox that runs on the MPC Sample in place of the
++stock app (all of Melodee's features: tracks, kits, plug-ins, patterns, a
++song, a looper, a mixer and effect chains), plus Smart Warp: on a kit pad
++with one trimmed loop, SHIFT + B2 (FIT LOOP) on the TUNE page fits the loop
++to the tempo without changing its pitch.
++
++MPCwarp changes nothing on the MPC itself, only files on the microSD card.
+ If it fails to start, or crashes, the stock MPC app comes back. Back up the
+ card before you install it.
+ 
++TEST VERSION: tested on a computer under ARM64 emulation, not yet on a
++physical MPC Sample.
++
+ 
+ Requirements
+ ------------
+-- MPC Sample on firmware 1.3.0.12, 1.4.0.7 or 1.4.0.8. On any other
+-  firmware Melodee does not start and the stock app keeps running.
+-- On firmware 1.4: Developer Mode on, in the stock app's Settings on the
+-  DEV ENHANCEMENTS (BETA) page.
++- MPC Sample on firmware 1.4.0.7 or 1.4.0.8, with Developer Mode on, in the
++  stock app's Settings on the DEV ENHANCEMENTS (BETA) page. Firmware
++  1.3.0.12 is not supported by this package.
+ - A microSD card for the MPC (the one you already use is fine).
+ 
+ 
+ Install
+ -------
+-1. Back up the card. If it already has a folder named "autorun" at its top
+-   level (MPC Sample Plugins uses one, for example), move it somewhere
+-   safe: Melodee's replaces it.
++1. Back up the card. If it already has a folder named "autorun" or a file
++   named "autorun.sh" at its top level, move them somewhere safe: MPCwarp's
++   replace them.
+ 2. Unzip the release. It holds the folder "autorun" and the file
+    "autorun.sh". Copy both to the top level of the card. Do not edit or
+-   rename anything inside them: the MPC refuses an autorun whose files
++   rename anything inside them: MPCwarp refuses to start if its core files
+    changed.
+-3. Put the card in the MPC and switch it on. The stock app starts first.
+-   On firmware 1.4 it asks whether to run the card's autorun script:
+-   press Yes. A few seconds later Melodee takes over the screen.
++3. Put the card in the MPC and switch it on. The stock app starts first and
++   asks whether to run the card's autorun script: press Yes. A few seconds
++   later MPCwarp takes over the screen.
+ 
+-On firmware 1.4, Screen Mirror is not available and Melodee runs at
++On firmware 1.4, Screen Mirror is not available and the app runs at
+ 44.1 kHz only.
+ 
+ A new install starts on Basic, with one of the MPC's factory kits on
+-track 1. Basic shows the stock app's pages plus tracks, plug-ins, the
+-mixer and Song. For every page, press SHIFT + Pad 8 (Settings) and turn
+-K1 (FEATURES) to Full. Hold the encoder for the Menu; its GO page (B3)
+-has LEARN on pad 16, four short lessons.
++track 1. For every page, press SHIFT + Pad 8 (Settings) and turn K1
++(FEATURES) to Full.
+ 
+ Projects are saved on the card in Melodee/Projects. Put samples in
+-Melodee/Samples. Melodee keeps everything it writes in the Melodee folder.
++Melodee/Samples. The folder keeps Melodee's name so projects, samples and
++plug-ins are shared with Melodee.
+ 
+ Plug-ins: put VST3, LV2 and CLAP plug-ins built for 64-bit ARM Linux, VST2
+ plug-ins built for 64-bit or 32-bit ARM Linux, and Open MPC plug-ins, in
+-the folder "Melodee/Plugins" on the card (make a folder named "Plugins"
+-inside the "Melodee" folder). Earlier versions read a "Plugins" folder at
+-the top level of the card: move its contents into "Melodee/Plugins";
+-saved projects find them there. Or install a plug-in's zip without moving
+-the card: on http://melodee.local, Device, drop it on Plug-ins and press
+-Install. Melodee's own synths,
+-Melodee Poly, Melodee PD and Melodee Chip, are free downloads:
+-https://github.com/keremimo/mpc-vst-melodee-poly/releases/latest
+-https://github.com/keremimo/mpc-vst-melodee-pd/releases/latest
+-https://github.com/keremimo/mpc-vst-melodee-chip/releases/latest
+-
+-Schwung modules, synths and effects made for Ableton Move: on
+-http://melodee.local, Modules. Share your computer's internet with the
+-MPC first; the page shows how. They are kept in Melodee/Schwung on the card.
+-
+-New to Melodee? The quickstart, with pictures of each screen:
++the folder "Melodee/Plugins" on the card.
++
++Melodee's guides describe every page and control (Smart Warp is in the
++TUNE section of "Kits and sampling"):
+ https://github.com/keremimo/melodee-sample/blob/main/docs/QUICKSTART.md
+-The user guide, with every page and control:
+ https://github.com/keremimo/melodee-sample/blob/main/docs/GUIDE.md
+ 
+ 
+-Update
+-------
+-1. Download the new release zip. Do not unzip it.
+-2. Copy the zip to the top level of the card (Project > SD card access,
+-   or a card reader). Or, with the MPC connected to a computer by USB-C
+-   and Melodee running, open http://melodee.local (or
+-   http://192.168.155.1), choose the zip under Update and press Send.
+-3. When Melodee asks "Update to <version>?", press B3 (INSTALL). Melodee
+-   saves the project, installs the new version on the card and restarts.
+-Only official, signed releases are offered. If the update fails, the card
+-is not changed. The previous version stays in autorun/melodee.prev.
+-Version v0.1.0 and earlier cannot update this way: install the next
+-version by hand, as described under Install.
++Updates
++-------
++MPCwarp is unsigned: the in-app updater does not install MPCwarp packages.
++To update MPCwarp, uninstall it and install the new zip by hand. The in-app
++updater still accepts official, signed Melodee releases; installing one
++replaces MPCwarp with official Melodee (not tested).
+ 
+ 
+ Back to the stock app
+ ---------------------
+-- Press Power briefly. On the Exit screen, press B3 (MPC APP): Melodee
+-  saves the project and the stock app runs until the next time the MPC is
+-  switched on.
+-- To stop Melodee starting at all, delete the "autorun" folder and the
+-  "autorun.sh" file from the card (and put back any autorun folder you
+-  moved away).
++- Press Power briefly. On the Exit screen, press B3 (MPC APP): the project
++  is saved and the stock app runs until the next time the MPC is switched
++  on. Or press No at the autorun question when you switch on.
++- To uninstall, delete the "autorun" folder and the "autorun.sh" file from
++  the card (and put back anything you moved away).
+ 
+ 
+ Reporting problems
+ ------------------
+-Say what you pressed, what you saw and the version (Settings, ABOUT,
+-press B3 for the credits, or the line below). After a crash, add the
+-report Melodee wrote to the card's "Melodee/Crashes" folder. If Melodee
+-did not start at all, check that the firmware is 1.3.0.12, 1.4.0.7 or 1.4.0.8
+-(with Developer Mode on) and that the autorun folder and autorun.sh sit
+-at the top level of the card.
+-Issues: https://github.com/keremimo/melodee-sample/issues
++Say what you pressed, what you saw and the version (the line below). After
++a crash, add the report in the card's "Melodee/Crashes" folder.
++Issues: {source}/issues
+ 
+ 
+ Version and source
+ ------------------
+-Melodee {version}, source commit {commit}
+-Source code: {source}
++MPCwarp {version}, source commit {commit}
++Source code: {source} (folder smart-warp/: the patches on Melodee's source,
++and how it was built)
++Melodee: https://github.com/keremimo/melodee-sample
+ Built on sample-base: https://github.com/keremimo/sample-base
+ 
+-Melodee is free software under the GNU Affero General Public License,
+-version 3 (licenses/LICENSE-AGPL-3.0.txt, in this folder). It uses JUCE
+-under the AGPLv3 and embeds the Rubik typeface and the other screen fonts
+-under the SIL Open Font License 1.1; see licenses/. Stems runs a separate
++MPCwarp, like Melodee, is free software under the GNU Affero General Public
++License, version 3 (licenses/LICENSE-AGPL-3.0.txt, in this folder), with the
++additional terms in licenses/NOTICE.txt. It uses JUCE under the AGPLv3 and
++embeds the Rubik typeface and the other screen fonts under the SIL Open Font
++License 1.1; see licenses/. Its boot art is its own, made for MPCwarp with
++the Space Grotesk typeface (SIL Open Font License 1.1). Stems runs a separate
+ program, stems/melodee-stems, built on SpleeterRT (GPL 3.0) and OpenBLAS
+ (BSD), with Deezer's Spleeter model (MIT) beside it; see licenses/stems/.
+ Record to notes on Guitar and Piano runs notes/melodee-notes on ONNX Runtime
+@@ -126,4 +115,5 @@ see licenses/iphone/.
+ Schwung modules' pages run Schwung's screen code (MIT) on QuickJS (MIT),
+ with a font from oled-font-5x7 (MIT); see licenses/Schwung-LICENSE.txt,
+ licenses/QuickJS-LICENSE.txt and licenses/oled-font-5x7-LICENSE.txt.
+-Not affiliated with or endorsed by inMusic or Akai Professional.
++Not affiliated with or endorsed by inMusic or Akai Professional, or by
++Melodee's author.
+diff --git a/src/melodee/pages/overlays.cpp b/src/melodee/pages/overlays.cpp
+index 97f95b34..778d5521 100644
+--- a/src/melodee/pages/overlays.cpp
++++ b/src/melodee/pages/overlays.cpp
+@@ -46,7 +46,7 @@ void draw_update_sheet(Paint& p, const Snapshot& s) {
+     p.text(title, x, zone::picture_y + 28, w, 28, p.fit(title, plain(colour::text, type::title, Weight::SemiBold), w, type::body),
+            juce::Justification::centred);
+     if (failed) {
+-        juce::String line = juce::String("Melodee ") + melodee_version() + " is still installed.";
++        juce::String line = juce::String("MPCwarp ") + melodee_version() + " is still installed.";
+         p.text(line, x, zone::picture_y + 64, w, 18, p.fit(line, plain(colour::sec, type::body), w, type::floor),
+                juce::Justification::centred);
+         SoftKeys keys {{"CLOSE", "", ""}, -1, colour::text, {KeyIcon::Back, KeyIcon::None, KeyIcon::None}};
+diff --git a/src/melodee/pages/settings_page.cpp b/src/melodee/pages/settings_page.cpp
+index 12cee1ed..4695026a 100644
+--- a/src/melodee/pages/settings_page.cpp
++++ b/src/melodee/pages/settings_page.cpp
+@@ -405,20 +405,22 @@ void machine_draw(Paint& p, const Snapshot& s) {
+ 
+ void credits_draw(Paint& p) {
+     float x = zone::pad + 6, w = zone::width - 2 * zone::pad - 12, y = zone::picture_y + 4;
+-    p.text("Melodee", x, y, w, 30, plain(colour::text, type::hero, Weight::SemiBold));
++    const juce::String app_name("MPCwarp");
++    p.text(app_name, x, y, w, 30, p.fit(app_name, plain(colour::text, type::hero, Weight::SemiBold), w, type::floor));
+     juce::String version = juce::String("Version ") + melodee_version();
+     p.text(version, x, y + 30, w, 14, p.fit(version, plain(colour::sec, type::small), w, type::floor));
+-    unsigned effects = effect_count(); // as the effect picker counts them: not None, not the plug-in slot
++    const juce::String based_on("Based on Melodee by Kerem Kilic (Ellic Studio)");
++    const juce::String copyright("Copyright (C) 2026 Kerem Kilic (Ellic Studio)");
++    p.text(based_on, x, y + 48, w, 13, p.fit(based_on, plain(colour::text, type::small), w, type::floor));
++    p.text(copyright, x, y + 62, w, 13, p.fit(copyright, plain(colour::text, type::small), w, type::floor));
+     juce::String juce_version = juce::String(JUCE_MAJOR_VERSION) + "." + juce::String(JUCE_MINOR_VERSION) + "." + juce::String(JUCE_BUILDNUMBER);
+     const std::pair<const char*, juce::String> rows[] {
+         {"ENGINES", "Sampler, plug-ins, MIDI"},
+-        {"EFFECTS", juce::String(effects) + " effects, " + juce::String(punch_count) + " punches"},
+-        {"TRACKS", juce::String(track_count) + " tracks, " + juce::String(pattern_count) + " clips each"},
+         {"BUILT ON", "sample-base, JUCE " + juce_version},
+         {"TYPE", "Rubik, SIL Open Font Licence"},
+         {"LICENCE", "AGPL-3.0"},
+     };
+-    float ry = y + 54;
++    float ry = y + 82;
+     for (const auto& row : rows) {
+         p.text(row.first, x, ry, 64, 13, caps_text(colour::mid));
+         p.text(row.second, x + 66, ry, w - 66, 13, p.fit(row.second, plain(colour::text, type::small, Weight::Medium), w - 66, type::floor));
+diff --git a/src/melodee/shell/screen_reader.cpp b/src/melodee/shell/screen_reader.cpp
+index ccb0f6ca..38fdc0e0 100644
+--- a/src/melodee/shell/screen_reader.cpp
++++ b/src/melodee/shell/screen_reader.cpp
+@@ -26,7 +26,7 @@ std::string ScreenReader::next(const View& now, uint32_t at, const char* quit_hi
+     std::string text;
+     if (!started) {
+         started = true;
+-        add(text, "Melodee");
++        add(text, "MPCwarp");
+         add(text, speakable(seen.view));
+         add(text, speakable(seen.track));
+         add(text, quit_hint ? quit_hint : "");
+diff --git a/tools/boot_art.py b/tools/boot_art.py
+index 9988092b..c13112b8 100644
+--- a/tools/boot_art.py
++++ b/tools/boot_art.py
+@@ -49,15 +49,14 @@ def literal(name, png, what):
+     return f"// {what}: {len(png)} bytes of PNG.\nconst char {name}[] =\n" + "\n".join(lines) + ";\n"
+ 
+ 
+-BACKDROP = ("// SPDX-License-Identifier: LicenseRef-Melodee-Backdrop\n"
+-            "// Copyright (C) Yasmine Elsen (https://www.smallcutekitty.net). All rights reserved.\n"
+-            "// Made for Kerem Kilic (Ellic Studio), who alone may use it.\n"
+-            "// The boot backdrop is not covered by the AGPL. A fork may keep this file, but no public\n"
+-            "// release of a fork may contain it; see THIRD_PARTY.md, Boot art.\n")
+-RESERVED = ("// SPDX-License-Identifier: LicenseRef-Melodee-Logo\n"
+-            "// Copyright (C) 2026 Kerem Kilic (Ellic Studio). All rights reserved.\n"
+-            "// The Melodee logo is not covered by the AGPL. A fork may keep this file, but no public\n"
+-            "// release of a fork may contain it; see THIRD_PARTY.md, Boot art.\n")
++# MPCwarp: the fork's own boot art replaces Melodee's (THIRD_PARTY.md, Boot art).
++BACKDROP = ("// SPDX-License-Identifier: AGPL-3.0-only\n"
++            "// MPCwarp's own boot backdrop (a plain dark gradient), made for MPCwarp. It replaces\n"
++            "// Melodee's all-rights-reserved backdrop, which MPCwarp does not contain; see THIRD_PARTY.md, Boot art.\n")
++RESERVED = ("// SPDX-License-Identifier: AGPL-3.0-only\n"
++            "// MPCwarp's own boot logo (\"MPCwarp\", \"based on Melodee\", Space Grotesk, SIL OFL 1.1), made for\n"
++            "// MPCwarp. It replaces Melodee's all-rights-reserved logo, which MPCwarp does not contain;\n"
++            "// see THIRD_PARTY.md, Boot art.\n")
+ 
+ 
+ def write(name, header, body):
+@@ -68,8 +67,8 @@ def write(name, header, body):
+ 
+ 
+ def main(logo, backdrop):
+-    write("boot_logo.cpp", RESERVED, literal("boot_logo_png", image_chunks(logo), "The Melodee logo on transparency"))
+-    write("boot_backdrop.cpp", BACKDROP, literal("boot_backdrop_png", image_chunks(backdrop), "The night city behind it"))
++    write("boot_logo.cpp", RESERVED, literal("boot_logo_png", image_chunks(logo), "The MPCwarp logo on transparency"))
++    write("boot_backdrop.cpp", BACKDROP, literal("boot_backdrop_png", image_chunks(backdrop), "The plain dark backdrop behind it"))
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/tools/make_release.py b/tools/make_release.py
+index 2c39229e..ddb26faa 100755
+--- a/tools/make_release.py
++++ b/tools/make_release.py
+@@ -39,7 +39,7 @@ ROOT = Path(__file__).resolve().parents[1]
+ BASE = ROOT / "base"
+ PACKAGE = "autorun/melodee"
+ SETUP_LOG = "/run/melodee-sd.log"
+-SOURCE_URL = "https://github.com/keremimo/melodee-sample"
++SOURCE_URL = "https://github.com/aleph9909/MPC-Sample-Firmware"  # MPCwarp: the fork's source (patches on Melodee)
+ SIGNING_KEY = Path(os.environ.get("MELODEE_SIGNING_KEY", Path.home() / ".config/melodee/release-signing.pem"))
+ LIST = f"{PACKAGE}/RELEASE.sha256"
+ # Firmware 1.4's autorun, at the card's top. Out of the signed list: the update installer of releases before it
+-- 
+2.47.3
+

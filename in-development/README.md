@@ -6,4 +6,4 @@ source snapshots. Nothing in here is meant to be installed on an MPC.
 **Looking for something to install?** Go back to the [main page](../README.md):
 
 - [Robot-16 vocoder](../README.md#robot-16-vocoder)
-- [Smart Warp](../smart-warp/README.md)
+- [MPCwarp (Smart Warp)](../smart-warp/README.md)

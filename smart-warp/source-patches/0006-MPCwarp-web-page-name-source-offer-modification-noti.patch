@@ -1,0 +1,348 @@
+From 0935b29ad43e550288ee532598fe5035284b8d03 Mon Sep 17 00:00:00 2001
+From: "vrtrx-developer[bot]"
+ <362168331+vrtrx-developer[bot]@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 19:47:27 -0500
+Subject: [PATCH 6/8] MPCwarp: web page name + source offer, modification
+ notice, licence docs
+
+- web page (melodee.local): MPCwarp wordmark and titles, footer with
+  "MPCwarp, based on Melodee by Kerem Kilic (Ellic Studio)" and a Source
+  code link on every page (AGPL-3.0 s13); Melodee wordmark no longer served
+  (web edits authored by Neon via T3, card t_00baee3a)
+- MPCWARP-CHANGES.md: dated notice of modification (AGPL-3.0 s5(a)),
+  shipped in licenses/
+- README.txt: pre-release/untested notice first, modification date
+- THIRD_PARTY.md: art copyright/date, AGPL-3.0-only
+---
+ MPCWARP-CHANGES.md                |  33 ++++++++++++++++++++++++++++++
+ THIRD_PARTY.md                    |  12 +++++++----
+ docs/images/mpcwarp-wordmark.png  | Bin 0 -> 3797 bytes
+ release/README.txt                |   9 +++++---
+ src/melodee/web/static/app.css    |   5 ++++-
+ src/melodee/web/static/modules.js |   4 ++--
+ src/melodee/web/static/shell.html |   6 +++++-
+ tools/make_release.py             |   1 +
+ tools/web_bundle.py               |  19 ++++++++---------
+ 9 files changed, 68 insertions(+), 21 deletions(-)
+ create mode 100644 MPCWARP-CHANGES.md
+ create mode 100644 docs/images/mpcwarp-wordmark.png
+
+diff --git a/MPCWARP-CHANGES.md b/MPCWARP-CHANGES.md
+new file mode 100644
+index 00000000..10ee3ece
+--- /dev/null
++++ b/MPCWARP-CHANGES.md
+@@ -0,0 +1,33 @@
++# MPCwarp changes to Melodee
++
++MPCwarp is a modified version of Melodee. This file is the notice of modification that the AGPL-3.0 (section 5(a))
++asks for.
++
++  Based on Melodee by Kerem Kilic (Ellic Studio)
++  Copyright (C) 2026 Kerem Kilic (Ellic Studio)
++
++- **Base:** Melodee source commit `3914525` (https://github.com/keremimo/melodee-sample).
++- **Modified by:** the MPCwarp contributors, December 2026.
++- **Source of this version:** https://github.com/aleph9909/MPC-Sample-Firmware (folder `smart-warp/`). It holds the
++  patches, the build kit, and a complete source archive attached to each release.
++
++Everything else in this program is Melodee's work as published by its author. MPCwarp's changes are:
++
++1. **Smart Warp (FIT LOOP), December 2026.** On a kit pad with one trimmed sample, SHIFT + B2 on the TUNE page fits
++   the loop to the tempo using Melodee's existing pitch-preserving Stretch. It picks the half/double/quarter/quadruple
++   reading closest to the original speed; SHIFT + K3 sets the beat count; SHIFT + −/+ undo and redo. The K3 card shows
++   a whole-number percentage. Files: `src/melodee/shell/smart_warp.h`, `src/melodee/shell/sample_mode.cpp`,
++   `src/melodee/pages/{common.cpp,sampler_common.h,sampler_pages.cpp,stage_page.cpp}`,
++   `src/melodee/shell/{context.h,shell.cpp,snapshot.h}`, `tests/smart_warp.cpp`, `tests/test_smart_warp.py`, and the
++   TUNE section of `docs/guide/kits-and-sampling.md`.
++2. **Own name and art, December 2026.**
++   - New boot logo and backdrop (`src/melodee/ui/boot_logo.cpp`, `boot_backdrop.cpp`, written by `tools/boot_art.py`).
++   - The credits page shows MPCwarp with the attribution above. The EFFECTS and TRACKS info rows were removed to make
++     room.
++   - The installed-version line of the update screen and the screen reader's greeting say MPCwarp.
++   - The web page shows the MPCwarp wordmark and name, and links to MPCwarp's source code.
++   - Kept for compatibility or truthfulness: the `Melodee/` card folder, plug-in host names, `melodee.local`, and the
++     update-target name (an in-app update installs official Melodee).
++3. **Release files, December 2026.** `release/README.txt`, `THIRD_PARTY.md`, this file, `tools/make_release.py`
++   (source link and autorun comment), and an unsigned firmware-1.4-only package (no `autorun.check`/`autorun.json`).
++   Signature checking for in-app updates is unchanged.
+diff --git a/THIRD_PARTY.md b/THIRD_PARTY.md
+index 679a004b..e654c64c 100644
+--- a/THIRD_PARTY.md
++++ b/THIRD_PARTY.md
+@@ -2,9 +2,11 @@
+ 
+ ## Project licence
+ 
+-MPCwarp is a modified version of Melodee (Smart Warp added). Melodee:
+-Copyright (C) 2026 Kerem Kilic (Ellic Studio), AGPL-3.0-only, with the
+-additional terms in `NOTICE`. The full text is in `LICENSE`.
++MPCwarp is a modified version of Melodee (Smart Warp added), modified by the
++MPCwarp contributors in December 2026 from Melodee source commit 3914525; the
++changes are listed in `MPCWARP-CHANGES.md`. Melodee: Copyright (C) 2026 Kerem
++Kilic (Ellic Studio), AGPL-3.0-only, with the additional terms in `NOTICE`.
++The full text is in `LICENSE`.
+ 
+ ## Boot art
+ 
+@@ -12,7 +14,9 @@ MPCwarp does not contain Melodee's boot art. As Melodee's terms below
+ require for a public release, both images were replaced with MPCwarp's own
+ (`tools/boot_art.py`): the word "MPCwarp" and "based on Melodee" set in the
+ Space Grotesk typeface (SIL Open Font License 1.1) over a plain dark
+-backdrop, made for MPCwarp and distributed with it under the AGPL-3.0.
++backdrop. The web page's wordmark (`docs/images/mpcwarp-wordmark.png`) is
++made the same way. Copyright (C) 2026 the MPCwarp contributors, made in
++December 2026 and distributed under the AGPL-3.0-only.
+ 
+ Melodee's own boot art, for reference: the Melodee logo (Copyright (C) 2026
+ Kerem Kilic (Ellic Studio), all rights reserved) and the night city
+diff --git a/docs/images/mpcwarp-wordmark.png b/docs/images/mpcwarp-wordmark.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..9be117e62869ed42c8e51b2343bf8006f79087c2
+GIT binary patch
+literal 3797
+zcmZ`+XHXN`)=j`r1w?wNQltwaMY@!Lk<g2Tt{AB%bU|va*noJY7YP`F5L%Q(dP&p^
+z2xw435dsngq$8kI5nkS#Z@ype&74`Yf1Fu+?{oI7+3S&$gDoEqm<Ip=@IfzIy8r+{
+zHCAlR#lb>-a(p8Iz+Vcrws4D|T*D?lnRb)zGw;w49tOKiZiO~pLR$)}_AGJTkjpR`
+zSbR1c4Eaa7;vpO4lHiENHS1RynuNOwUYxRNe_J>uiC|7UfAnyId574A0C{%=EujsF
+zn$)>^^17n(5F?TN`}g~)iHXwExv8mAR0<_`W?%Z$35)-F7FCk%rB$-NVMXeY&9Fch
+z%ugiSPL0dB4yKzwx!Ob@;15K;f+>VA9+ZQ8xH`d$TJU7`2=xunpst5q%PDKZa51vD
+zx1DF9l)t{=&hR;&(NjYJF)w_iEoQ}xw^gEuekm~yU;rq837a(^Hcj`#QEVsACyI@)
+zi0pun0u_7FB9LWE=Ii^`JOQ_v3RKxQDrT43AIMp5A4_#)u55z~A2=uZLbKatJS+dH
+z5)ybk^T4^25+i7lekDEh;#EQ<US2-7n3QDHe}?M#M&*lD`y*|S^w2ZR_3JnzIJU)p
+zO3J1&Tfs#cP_7yI9!otN0D8$0-)ucSo91X|AlRD&*%liO87>mF+04r!4haX;;-k$*
+zLN=RV6^^?=jx<$j2vzga7r=H3^|#(ko9v$2OK<efAGUa2?S36he?f>8qPX|upsohf
+ziJ8Qd1wD?2iuXLYa#gT5-3g8t1lCEus*Pb^svFsF&p?3h7KDVqg3Vqn2r1>15-`bj
+zU7Ic;B~aC)mQidDO|V%OQ8%i%w;(Uh^k#AIhcv#VvkUQwfI=vXF9QO4S#N<eYW|kc
+zuIe+G)<&i1bx2FwY`&I2$i6r1xj?PcpnJMlUVgzw?4Q`4($3h;TbF<6gaP7QzHM+p
+zr(A1(u)5S`TH9l>RKtRh`r426j=<EhJV$_^!ZhR*PEA%wuLEOQ^^SML#00^RFpOQ-
+z2!&R`JwQIx+{zBFKnS5Abbz0?VowRe|9t1^r|UScGS}|g1I?Y!Xj-G;^l3%ckP=cn
+z2zQ<%u8~1D%=*@cUQ+Ezrk+ppXF8GJl^v1CbTA*fl0IqDKcBW~L>9g}1@a~zdoXwP
+z7{4sVdjtU0H&&xAPudu4ykIB3BmC?PG8Q7ymN<^CGqFk~2~UHJgTfx~p6vG?(-lo<
+zj*iUEZAF{&wu0l6`ycEpP{q(aWovn5Df1lNM4IJL-1oXaX8{XrDEG15l(&qf2?u}n
+zK8olbpnot={*bSAl8lwbaAc|tO{yM@Am{f+v@;_tY3CTO&C-<<#}@P5qw`Svi4+M&
+zY~c0TX=;n^`~|ya6ds@Z0|*-%@%6o=!ZAfXHtCO_hKn5Z4Wdy1N)&r)sPekB!A1~3
+z;0Y|$ocrRl{*+aYBOJ9nEz|CyF!d8vV46yy^BwkA_!2T6yEY{xsnLxjhzM0ijD)<t
+zZWXSC)TPEHa-*-^U9eVRiaJE96tFh$PjPqPoEB<*peP*JQZl|N%mf;22!wi89-x0L
+zc#g+DHs{{ci@1S#TMC-`!EyBZx^vUib2h(1*KT~e6CgZ<;9L0Qy)^8%u9_Q?=?FYq
+z5Iz$h;03bK7^a~B)%tsqj-V9c6yfYe!97u|q<W|L=c4l(t_5%N-3=RSdii2-xyu|Q
+zYuXuoaD1chtUiYQacG^>J!ca*w<Y}ixaquq@bg;*A)Q>Eo}@`vsy^lkg8TAl^$si`
+z8Hxj+kfD2?{+UKL-iT%lSa!6d1G`+3C*NG7-cGyV9pVhfZ@y}8qkoo;hXegDss~bY
+zm-o8VTyoPo-pOo$JpIm#)~XXMX7xmTC>kxOyWo?4t}e_N%O)BbD=i`4Bo+}!8}||L
+zsic|uJ=*$81yN@WW6fD_ZuaUaMll*9Yb#rClGBD{8f*c?7l+0C@x8*sMZRxMSD|57
+zKG-E)h(G|v5Rts7IrkDy7#!zSb3~LY&h>otWh4VR!-$fR`Wv8}*i1H@FRGiOQhYHh
+zQn}8@N{VE`ZaRA92*oVFq>RsOU>614zSB%jDSFBJcu=C&M%-54PhvFtG5=6pXxHiz
+z-l>cD*QxCsC#;Z7qc`<BmSE(Z9bP*G@JH4-=^>mOq;_`S`^vfDN#es_+-`AxDUf%0
+zt2yui$)pJVQQV`0MQe?rI(MgjOgJd(G^X&iz9VDTRA+WUOf#mL!G;*n+|rz=Cmk=e
+zZ$UFvcXLlC6sCvj9E^W;Z>8#B7Q9v5>Li70MHG(ozaBJ<aed%JGH0w$@28%Fu8w@{
+z>@_xF?0W-ucdr?29K&|RhwJYXf68sJYVT&eo{2&S85fGh{4Q)mr?NpWzC{~)glXcI
+zJ-(S>pGj2=7gx49b>N0%US{n?-9>=S!$TN$aMqmtDEm5wc|{m5`p(h)=^5l+kTEMu
+z8-t8(0sLlP0LpCKJw48RVJOgacJIam$g(5VcF=7jd_k32S~~5w!g16(#+{D<ub@*A
+z!jdJ`Yp~&pX5bM^Z-q417X3lzZZ*DJP7m-`g1s%qHGcn@UMp}>9`PIPelOIzFL8{F
+z^)_K7GzA&o&Tr)yiuEKk=V)|(f)cmGt5?1KO&FVLGof)3jvqe1K;q?z-;S21x~nu-
+znM1$@Z+s*g0X7cNTDk1;vj21eJ5PHu!?}(pp_z<c4X?C){PN>jzUXlqQZAeGk~IEN
+z46QrJm|^s}cL7~KN+=IXmT|9+WcNMXEC5!AomlEnx>swDoYBu=c7<us<1-3oCuq+k
+z_rjn<2ikK54eD}kbvB*SUeJRZtHnxF-O8p6)x#^k@YL$sA@%%BBf(_q8u1zZ%bUCK
+zGg6>7t?EvXyp)!EYMB#CExRPAKelj(Fz8w2Ip8{UuyZ2HW1h=hFf$Y}a2&m*p%$9u
+zh&e^bOdISk8~<!?^e1P&hJXBp2yUj%G9O|1VfhTsE4aA#&^Nx@f)wZh-j{x>lA_h`
+z{lbk^s1?Mbs6;{6s{Y+RB?FSL?iT9s#aDMXj))maj`)tykeIoGBf$dg#e2>KR0%tt
+ztcY(%fd3X)vF6M*H3-jS#h5M0kf+~kMn+0&;flFe$muS&#i#D+h`NJqThTKH8u?cc
+zIF?}g&o{$@!s#<#4~#n|TH6n+(%oajduFplV;t-8qCBJAem>OgK@l~*4bvLD6Q;D(
+zNA>=dMo(*=k3kD6Zz@Z-8g7ZIO+Rg)FgzABr3GK>!iPJE_t<;(afS`(>z{F3bnVEB
+z*_KgC%=z`comeipr<@H#3I3ua3vHK&RjpL3TyW6y`m*P)B$pWZfIH3VbfqVE(?Aw7
+z?r5^q$^>s+MS1RIx;8;OzNZl1O!n=ve_!&mr4qk#8;PdH3Pni1WX;-Tg*%yPyxvKv
+z(hD3%@k4R7{FCKw%%k82h?1pyDQEP6R!zcT3tRi**9Worqow3+kVfru_N4^I-x>kV
+zEb_;+`HOz8&Fm4TjJ9Dima=SJ`)q~2vPxV>4-;<OM-5HfO2GEUdJ~Rt=eeu-8_J|?
+zHoI@w%9vOCq<^9fMGyGP+H5X~G}J`SIbv0E2F(WVOoVx!Zu(D-pjro=$E)vtbQ+{+
+zjpj|yPB;{EG9xRPG99Gr&nXFtONFG*l?lvW-A*;Z;nTTyb{<kfOh&c{>(9rRxtS>+
+z&LvYDt_jOJf8F5ys7zw;ACm4n@wMCmi>NKzW6$d%?#*UQQO(P?Lh=){t<c`?YK6~d
+z{siZQ^BSdiAVM9q;BJs<O5^$tUv?qeO`eEU@t%7w%lDl-ZN+;s(*)*M?{px*5Du#*
+z%PJ#k)_ot!-I2LDqw{V?x7S5L#>*#i+Da0BV^IC3I~)Pf?4%zoMTEmA69%U=i3|c-
+zrd8W6jAzs{es<UVHNeb<H2DZwKUa87_?T_a=;c2;n27XCALO86QL6jA_9xlOwLW)u
+zde&OKqtU#^o`XwDeUx>-I+MojOg`})l1&-=W%vr2%9Pwd9-pUnQ&fMan?{aeh7$23
+ze23m>S@pmGh5n?0nl#?d%)_R$K$)%Zg)g7v+#vYjhmic%)VtS&Q`6?w{QPeA&_@?~
+zv@;B9ByR<q^l3y+J{{Hh1^EcqrmJX6Bq)}xg-5U-!-vHXrX>8z!hB3Ksso*>)8F}?
+zlKW4Nz1!FroSLX26Pe5xfsx#^nyGuyhiZvbTtd?75=t|l2E(+tMx#h#oEJ5+u21jL
+z^+WlGo1E$owKL55eXhRgD*wxD`W(1rML}uD-~KeZbd1})N+_??tqC4|)P2?JqBC1e
+z@lCEu*?7tU*Zh7)kTE6f+oeCIA2&HZDNEBgBdmB)&Gz+Xb|iU}^1iZm3#`|9DDJxZ
+z3k~(Kg6hTzGFH=YjW5j`-0pWfJN@CS?GztE{ad`tw<*r|sM^Rsrcv1iYv1lvSk#|W
+zk_fzmV}IZeEDb2`o#ctFn_9%4s(s$S_1!g<XUv9~T(*|<=#cuk3}PDm-PzprZ5Opz
+zkKW7LTjd)M<TuoEl-@lJcry3lTcil2HtSNBaIevPJ_Bd8ph`ulrOb#IElkip>fD+M
+z|7kiuL37DD34W^f#k?H&{ric@f}785iH@TNx3MgJXdRGEw5~6>?`*;uuK+DV+ck=y
+zY~q?3X`q4-jTaM@YL=t+nLI;r&8_HTFV-%v_KW?O!VktzQ-;LRv(_@jy-2^zo@E0h
+zQ<m4qj-+i>=CCT)zmd=oRV`U9aLrB7X7fl<=+?rM^z)s0iZ`w~=AhTb<GtEc1Zo=7
+z6E*1%=a>JWrrR%!=t&K1w6$!RHRr&DylhCYk!d(O3&|XEzpj^?Ck827d%yhVHodFJ
+zYjJ{hm}kV9bHg|`FYQMK5pr3FJO^Y}C(NSd-Tsn`ff4T9OWEH)VX+u%O<>tO-0A;=
+v^eZf@_x~WM#&UlDhW}jpA2#q*ul_MeG|DKrCuI5G1{MH?I9L-c1OECKwK`5u
+
+literal 0
+HcmV?d00001
+
+diff --git a/release/README.txt b/release/README.txt
+index 142d0727..d7b6ea81 100644
+--- a/release/README.txt
++++ b/release/README.txt
+@@ -1,7 +1,12 @@
+ MPCwarp {version} for the Akai MPC Sample
+-==========================================
++==================================================
++
++TEST VERSION (pre-release): unsigned, tested on a computer under ARM64
++emulation, NOT YET TESTED ON A PHYSICAL MPC SAMPLE. Back up your card.
+ 
+ MPCwarp is a modified version of Melodee with one feature added: Smart Warp.
++Modified from Melodee (source commit 3914525) by the MPCwarp contributors,
++December 2026: Smart Warp (FIT LOOP), its own name and boot art, these docs.
+ 
+   Based on Melodee by Kerem Kilic (Ellic Studio)
+   Copyright (C) 2026 Kerem Kilic (Ellic Studio)
+@@ -20,8 +25,6 @@ MPCwarp changes nothing on the MPC itself, only files on the microSD card.
+ If it fails to start, or crashes, the stock MPC app comes back. Back up the
+ card before you install it.
+ 
+-TEST VERSION: tested on a computer under ARM64 emulation, not yet on a
+-physical MPC Sample.
+ 
+ 
+ Requirements
+diff --git a/src/melodee/web/static/app.css b/src/melodee/web/static/app.css
+index 3545869b..6859751e 100644
+--- a/src/melodee/web/static/app.css
++++ b/src/melodee/web/static/app.css
+@@ -26,10 +26,13 @@ main { max-width: 1120px; margin: 0 auto; padding: 28px 24px 96px; }
+ .top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 28px; height: 60px; padding: 0 24px;
+   background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+ .brand { display: flex; align-items: center; flex: none; }
+-.brand img { display: block; width: 149px; height: 34px; image-rendering: pixelated; }
++.brand img { display: block; width: 149px; height: 34px; }
+ .tabs { display: flex; gap: 4px; height: 100%; }
+ .tabs a { display: flex; align-items: center; padding: 0 14px; text-decoration: none; color: var(--mid); font-size: 13px; font-weight: 500;
+   letter-spacing: .08em; text-transform: uppercase; border-bottom: 2px solid transparent; margin-bottom: -1px; }
++.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; padding: 16px 24px;
++  border-top: 1px solid var(--line); color: var(--mid); font-size: 12px; }
++.foot a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+ .tabs a:hover { color: var(--sec); }
+ .tabs a[aria-current] { color: var(--text); border-bottom-color: var(--coral); }
+ .link { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--mid); white-space: nowrap; }
+diff --git a/src/melodee/web/static/modules.js b/src/melodee/web/static/modules.js
+index 32e7d8a2..da2df62c 100644
+--- a/src/melodee/web/static/modules.js
++++ b/src/melodee/web/static/modules.js
+@@ -22,13 +22,13 @@
+   // asked again or left; one that comes after the side was left is shown once it is chosen again.
+   const SIDES = {
+     ellic: {path: "/store", keep: "plugins.", list: "list", thing: "plug-in", things: "plug-ins",
+-      lead: "Instruments and effects for Melodee. They install onto the SD card, ready in the plug-in picker.",
++      lead: "Instruments and effects for MPCwarp. They install onto the SD card, ready in the plug-in picker.",
+       kinds: [
+         {key: "sound_generator", name: "Instruments", one: "Instrument", tone: "var(--coral)"},
+         {key: "audio_fx", name: "Effects", one: "Effect", tone: "var(--mint)"},
+       ]},
+     schwung: {path: "/schwung", keep: "modules.", list: "catalog", thing: "module", things: "modules",
+-      lead: "Synths and effects for Melodee, from Schwung's catalog. They install onto the SD card, ready in the rack's slots.",
++      lead: "Synths and effects for MPCwarp, from Schwung's catalog. They install onto the SD card, ready in the rack's slots.",
+       kinds: [
+         {key: "sound_generator", name: "Synths", tone: "var(--coral)", folder: "sound_generators"},
+         {key: "audio_fx", name: "Audio FX", tone: "var(--mint)", folder: "audio_fx"},
+diff --git a/src/melodee/web/static/shell.html b/src/melodee/web/static/shell.html
+index dba2f882..195b33bb 100644
+--- a/src/melodee/web/static/shell.html
++++ b/src/melodee/web/static/shell.html
+@@ -12,7 +12,7 @@
+ </head>
+ <body>
+ <header class="top">
+-  <a class="brand" href="/"><img src="/logo.png" width="149" height="34" alt="Melodee"></a>
++  <a class="brand" href="/"><img src="/logo.png" width="149" height="34" alt="MPCwarp"></a>
+   <nav class="tabs" aria-label="Pages">
+     <a href="/"{{device}}>Device</a>
+     <a href="/files"{{files}}>Files</a>
+@@ -27,6 +27,10 @@
+ <main>
+ {{main}}
+ </main>
++<footer class="foot">
++  <span>MPCwarp, based on Melodee by Kerem Kilic (Ellic Studio)</span>
++  <a href="https://github.com/aleph9909/MPC-Sample-Firmware" target="_blank" rel="noopener">Source code</a>
++</footer>
+ <script src="/app.js" defer></script>
+ </body>
+ </html>
+diff --git a/tools/make_release.py b/tools/make_release.py
+index a0a9a7f8..90433640 100755
+--- a/tools/make_release.py
++++ b/tools/make_release.py
+@@ -122,6 +122,7 @@ def collect(binary, version, commit, stems=ROOT / "build/stems", notes=ROOT / "b
+     files[f"{licenses}/LICENSE-AGPL-3.0.txt"] = (ROOT / "LICENSE").read_bytes()
+     files[f"{licenses}/NOTICE.txt"] = (ROOT / "NOTICE").read_bytes() # the additional terms under section 7
+     files[f"{licenses}/THIRD_PARTY.md"] = (ROOT / "THIRD_PARTY.md").read_bytes()
++    files[f"{licenses}/MPCWARP-CHANGES.md"] = (ROOT / "MPCWARP-CHANGES.md").read_bytes() # AGPL 5(a): what MPCwarp changed, and when
+     files[f"{licenses}/ellic-core-LICENSE.txt"] = (ROOT / "core/LICENSE").read_bytes() # the core/ submodule, MIT
+     files[f"{licenses}/Rubik-OFL.txt"] = (ROOT / "build/deps/rubik/OFL.txt").read_bytes()
+     for face in sorted((ROOT / "build/deps/fonts").glob("*/OFL.txt")): # Settings > SCREEN > Font (src/melodee/dependencies.py FACES)
+diff --git a/tools/web_bundle.py b/tools/web_bundle.py
+index cd3a22bb..821e0e04 100644
+--- a/tools/web_bundle.py
++++ b/tools/web_bundle.py
+@@ -321,10 +321,10 @@ def main():
+     out_path = Path(sys.argv[1])
+     files, images = {}, set()
+ 
+-    files["/files"] = shell("Files · Melodee", "files", (STATIC / "files.html").read_text())
++    files["/files"] = shell("Files · MPCwarp", "files", (STATIC / "files.html").read_text())
+     files["/app.css"] = (STATIC / "app.css").read_text()
+     files["/app.js"] = (STATIC / "app.js").read_text()
+-    files["/modules"] = shell("Get more · Melodee", "modules", (STATIC / "modules.html").read_text(),
++    files["/modules"] = shell("Get more · MPCwarp", "modules", (STATIC / "modules.html").read_text(),
+                               head='\n<meta http-equiv="Content-Security-Policy" content="%s">' % MODULES_POLICY)
+     files["/modules.js"] = (STATIC / "modules.js").read_text()
+ 
+@@ -332,7 +332,7 @@ def main():
+     qs = Converter(DOCS / "QUICKSTART.md")
+     body = qs.convert((DOCS / "QUICKSTART.md").read_text())
+     body = re.sub(r"^<h1[^>]*>.*?</h1>\n<p>.*?</p>\n<ol>.*?</ol>", "", body, count=1, flags=re.S)  # its own contents list
+-    files["/docs/quickstart"] = shell("Quickstart · Melodee", "quickstart",
++    files["/docs/quickstart"] = shell("Quickstart · MPCwarp", "quickstart",
+         '<div class="doc-layout"><aside>%s</aside><article class="doc"><p class="kicker">Quickstart</p>'
+         '<h1>From the zip to a saved beat</h1>%s</article></div>' % (toc(qs.headings), body))
+     images |= qs.images
+@@ -346,8 +346,8 @@ def main():
+         '<a class="chapter" href="/docs/manual/%s"><span class="num">%02d</span><span class="name">%s</span>'
+         '<span class="sections">%s</span></a>' % (s, n + 1, html.escape(t), html.escape(" · ".join(x for x, _ in secs[:4]) + (" …" if len(secs) > 4 else "")))
+         for n, (s, t, secs) in enumerate(parts))
+-    files["/docs/manual"] = shell("Manual · Melodee", "manual",
+-        '<div class="manual-index"><p class="kicker">Manual</p><h1>Melodee user guide</h1><div class="lead">%s</div>'
++    files["/docs/manual"] = shell("Manual · MPCwarp", "manual",
++        '<div class="manual-index"><p class="kicker">Manual</p><h1>User guide (from Melodee)</h1><div class="lead">%s</div>'
+         '<div class="chapters">%s</div></div>' % (intro_html, cards))
+     for n, (s, title, _) in enumerate(parts):
+         conv = Converter(DOCS / "guide" / (s + ".md"))
+@@ -365,7 +365,7 @@ def main():
+         if n + 1 < len(parts):
+             prev_next += '<a class="next" href="/docs/manual/%s"><span class="label">Next</span>%s</a>' % (parts[n + 1][0], html.escape(parts[n + 1][1]))
+         prev_next += "</nav>"
+-        files["/docs/manual/" + s] = shell(title + " · Melodee", "manual",
++        files["/docs/manual/" + s] = shell(title + " · MPCwarp", "manual",
+             '<div class="doc-layout"><aside><details class="chapters-menu" open><summary>Chapters</summary><ol class="chapter-list">%s</ol>'
+             '</details></aside><article class="doc"><p class="kicker">Chapter %d</p><h1>%s</h1>%s%s</article></div>'
+             % (side, n + 1, html.escape(title), body, prev_next))
+@@ -373,13 +373,12 @@ def main():
+     # The device page, with the docs' contents on its Learn cards.
+     steps = "".join("<li>%s</li>" % re.sub(r"^\d+\.\s*", "", re.sub(r"<[^>]+>", "", t)) for lvl, t, a in qs.headings if lvl == 2 and re.match(r"\d+\.", t))
+     names = "".join("<li>%s</li>" % html.escape(t) for _, t, _ in parts)
+-    files["/"] = shell("Melodee", "device", (STATIC / "device.html").read_text()
++    files["/"] = shell("MPCwarp", "device", (STATIC / "device.html").read_text()
+                        .replace("{{quickstart_steps}}", steps).replace("{{chapter_names}}", names)
+                        .replace("{{chapter_count}}", str(len(parts))))
+ 
+-    # The wordmark at 4 screen pixels to each of its own: shown at 1 CSS pixel to each (34 px high), it lands on whole
+-    # device pixels at 1x, 2x and 4x, and image-rendering: pixelated keeps every block square at 3x.
+-    files["/logo.png"], _ = logo(4)
++    # Smooth RGBA wordmark (298x68, shown at 149x34 CSS px).
++    files["/logo.png"] = (DOCS / "images/mpcwarp-wordmark.png").read_bytes()
+ 
+     for rel in sorted(images):
+         files["/img/" + rel] = (DOCS / "images" / rel).read_bytes()
+-- 
+2.47.3
+

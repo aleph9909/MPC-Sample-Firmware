@@ -1,4 +1,4 @@
-# MPC Sample add-ons: Robot-16 vocoder and Smart Warp
+# MPC Sample add-ons: Robot-16 vocoder and MPCwarp (Smart Warp)
 
 Free, unofficial extras for the **Akai MPC Sample**. There are two separate things here. Pick the one you want;
 you don't need one to use the other.
@@ -15,27 +15,29 @@ Akai's normal MPC software**: once installed, it shows up in the MPC's effects l
 - **Status:** first test release. Tested on a computer, **not yet confirmed on a real MPC Sample**.
 - **How to install:** [step-by-step guide below](#robot-16-vocoder)
 
-### 🔁 Smart Warp: loops that match your tempo without changing pitch
+### 🔁 MPCwarp (Smart Warp): loops that match your tempo without changing pitch
 
 Normally, when a loop is sped up or slowed down to match your song, its pitch changes too, and it sounds like a
 chipmunk or a slowed-down tape. Smart Warp fixes that with **one button press**. The loop locks to your tempo and
 keeps its original pitch.
 
-It comes as a **test version of Melodee**, a free, unofficial app that runs **from the SD card instead of Akai's
-software**. It doesn't change anything on the MPC itself: take the card out and the MPC is exactly as before.
+It comes as **MPCwarp**, a free, unofficial app that runs **from the SD card instead of Akai's software**. MPCwarp is
+based on Melodee (by Kerem Kiliç) with Smart Warp added. It doesn't change anything on the MPC itself: take the card
+out and the MPC is exactly as before.
 
 - **Works on:** MPC Sample with Akai's firmware **1.4.0.7 or 1.4.0.8**
-- **Download:** private, not posted publicly (Melodee's start-up logo is copyrighted). Ask the owner of this
-  repository for the file.
+- **Download:** free:
+  [`MPCwarp-MPC-Sample-v1.0.1-mpcwarp.0.1.zip`](https://github.com/aleph9909/MPC-Sample-Firmware/releases/download/mpcwarp-v1.0.1-mpcwarp.0.1/MPCwarp-MPC-Sample-v1.0.1-mpcwarp.0.1.zip)
+  ([release page](https://github.com/aleph9909/MPC-Sample-Firmware/releases/tag/mpcwarp-v1.0.1-mpcwarp.0.1))
 - **Status:** test version. Tested on a computer, **not yet tried on a real MPC Sample**.
 - **How to install:** [step-by-step guide](smart-warp/README.md)
 
 ### Which one do I want?
 
 - **You want a robot-voice effect inside the MPC's normal software:** Robot-16.
-- **You want loops to fit your song's tempo without the chipmunk sound:** Smart Warp.
-- **Both?** They install separately and don't affect each other. Melodee can also load plug-ins, and Robot-16 loaded
-  correctly in Melodee's plug-in loader on a computer, but nobody has tried that combination on a real MPC yet.
+- **You want loops to fit your song's tempo without the chipmunk sound:** MPCwarp (Smart Warp).
+- **Both?** They install separately and don't affect each other. MPCwarp can also load plug-ins, and Robot-16 loaded
+  correctly in its plug-in loader (Melodee's) on a computer, but nobody has tried that combination on a real MPC yet.
 
 Both are made by independent developers. They aren't from or supported by Akai/inMusic, so please report problems
 here, not to Akai.
@@ -61,7 +63,7 @@ keyboard, MIDI or sidechain: the carrier is built in, and you set its pitch with
 - A microSD card in the MPC Sample. Back up anything important on it first.
 - A USB cable and a Mac or Windows computer.
 
-You don't need any other software. You also don't need Melodee or Smart Warp, and you don't need to change the MPC's
+You don't need any other software. You also don't need MPCwarp or Melodee, and you don't need to change the MPC's
 firmware.
 
 ### Install
@@ -134,10 +136,10 @@ Tips:
 
 ---
 
-## Smart Warp
+## MPCwarp (Smart Warp)
 
 The full plain-language guide is in [`smart-warp/README.md`](smart-warp/README.md). It explains what it is, how to
-get the file, how to put it on the SD card and start it, how to use FIT LOOP, how to go back to Akai's software and
+download the file, how to put it on the SD card and start it, how to use FIT LOOP, how to go back to Akai's software and
 remove it, and what to do if something goes wrong.
 
 ---
@@ -147,6 +149,8 @@ remove it, and what to do if something goes wrong.
 - [`robot-16/`](robot-16/): Robot-16 source code, tests, build steps and test evidence. See
   [Build from source](robot-16/Robot-16/README.md#build-from-source). Built on the MIT-licensed
   [inMusic MPC Plugin Builder SDK](https://github.com/inmusic-software/mpc-plugin-builder-sdk).
-- [`smart-warp/`](smart-warp/): Smart Warp. The technical details are at the end of its README, alongside the source
-  patches on upstream Melodee (AGPL-3.0), test and review evidence, the packager and the cross-build kit.
+- [`smart-warp/`](smart-warp/): MPCwarp (Melodee + Smart Warp). The technical details are at the end of its README,
+  alongside the source patches on upstream Melodee (AGPL-3.0), test and review evidence, the packagers and the
+  cross-build kit. The complete source archive is on the
+  [release page](https://github.com/aleph9909/MPC-Sample-Firmware/releases/tag/mpcwarp-v1.0.1-mpcwarp.0.1).
 - [`in-development/`](in-development/): earlier hand-off material and history only. Nothing to install.

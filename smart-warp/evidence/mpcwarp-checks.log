@@ -1,0 +1,35 @@
+build rc=0
+a0e2d4193ddc2f83908e50ee646f0156a0868929761df41b91df863267f618a7  tree/build/melodee
+MPCwarp strings in binary: 70
+self-test ok
+preview rc=0
+MELODEE_PREVIEW pages=604 text_issues=0 control_breaks=0
+about.png
+about@2x.png
+aboutcredits.png
+aboutcredits@2x.png
+aboutiphone.png
+aboutiphone@2x.png
+aboutnetwork.png
+aboutnetwork@2x.png
+aboutsharing.png
+aboutsharing@2x.png
+first: MPCwarp. Play. Track 1, kit. Hold power to quit.
+second: Tune. Track 1, kit.
+PASS screen reader
+PASS src/melodee/ui/boot_logo.cpp: embedded PNG == art input, 320x240, 307440 bytes of pixels decompress
+PASS src/melodee/ui/boot_backdrop.cpp: embedded PNG == art input, 320x240, 230640 bytes of pixels decompress
+sh: 0: cannot open /opt/cross/cross-subset.sh: No such file
+== web bundle
+PASS served /logo.png == docs/images/mpcwarp-wordmark.png (bytes found in bundle)
+PNGs only in the old bundle: 1 [1263]
+PASS exactly one image (the old Melodee wordmark logo) removed from the bundle
+PASS bundle has 'Files · MPCwarp'
+PASS bundle has '<title>MPCwarp</title>'
+PASS bundle has 'alt="MPCwarp"'
+PASS bundle has 'https://github.com/aleph9909/MPC-Sample-Firmware'
+PASS bundle has 'Source code'
+PASS bundle has 'MPCwarp, based on Melodee by Kerem Kilic (Ellic Studio)'
+PASS no "· Melodee" titles or Melodee alt text left
+9/9 bundle checks passed
+a0e2d4193ddc2f83908e50ee646f0156a0868929761df41b91df863267f618a7  tree/build/melodee

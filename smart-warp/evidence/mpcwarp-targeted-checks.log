@@ -1,0 +1,5 @@
+first: MPCwarp. Play. Track 1, kit. Hold power to quit.
+second: Tune. Track 1, kit.
+PASS screen reader
+PASS src/melodee/ui/boot_logo.cpp: embedded PNG == art input, 320x240, 307440 bytes of pixels decompress
+PASS src/melodee/ui/boot_backdrop.cpp: embedded PNG == art input, 320x240, 230640 bytes of pixels decompress

@@ -1,0 +1,42 @@
+{
+  "package": "MPCwarp-MPC-Sample-v1.0.1-mpcwarp.0.1.zip",
+  "version": "v1.0.1-mpcwarp.0.1",
+  "commit": "a2f00f2736a0",
+  "commit_timestamp": 1798074031,
+  "git_dirty": false,
+  "unsigned": true,
+  "target_firmware": [
+    "1.4.0.7",
+    "1.4.0.8"
+  ],
+  "zip_sha256": "42ddd23185a9e50c2db57fa4b078e3c5c7e43a928465c86a683f6af00a0c5ee4",
+  "zip_size_bytes": 157255127,
+  "file_count": 78,
+  "binary_sha256": "bfa5761ac0f371eccc2e83ce919398d1e0c643da5e662d61ac635bf41a63efa3",
+  "sha256sums_entries": [
+    "restore-stock.sh",
+    "sample-base",
+    "sd-boot.sh",
+    "sd-update.sh",
+    "sd-worker.sh"
+  ],
+  "upstream_checks_retained": [
+    "autorun/melodee/SHA256SUMS preserved unchanged from collect() and every listed file digest re-verified",
+    "autorun/melodee/RELEASE.sha256 generated via make_release.release_list() without signature (no .sig)",
+    "make_release.scan() run on every packaged file",
+    "base/install/top-autorun.sh unchanged at card root (firmware 1.4 Developer Mode + user Yes prompt required)",
+    "autorun/autorun.sh unchanged from make_release.collect()",
+    "sd-worker.sh stock-app digest check, sha256sum -c SHA256SUMS, RAM copy/re-verify, --self-test, and restore-stock.sh untouched",
+    "in-app update signature verification (update.h / sd-update.sh) untouched; unsigned package is refused as an in-app update"
+  ],
+  "removed_files": {
+    "autorun/autorun.check": "Firmware 1.3.0.12 salted autorun digest; excluded from 1.4-only unsigned dev package.",
+    "autorun/autorun.json": "Firmware 1.3.0.12 auto-launch manifest (askQuestion=false); excluded from 1.4-only package."
+  },
+  "omitted_files": {
+    "autorun/melodee/RELEASE.sha256.sig": "Unsigned dev build: no signing key read and sign() never called."
+  },
+  "added_files": {
+    "autorun/melodee/DEVELOPMENT.txt": "MPCwarp unsigned test-build notice; listed in RELEASE.sha256 only."
+  }
+}
