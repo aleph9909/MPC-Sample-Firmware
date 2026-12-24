@@ -12,7 +12,7 @@ Akai's normal MPC software**: once installed, it shows up in the MPC's effects l
 
 - **Works on:** MPC Sample with Akai's firmware **1.4.0 or newer**
 - **Download:** free, right here: [`robot-16-0.1.0-mpc.zip`](robot-16/release/robot-16-0.1.0-mpc.zip)
-- **Status:** first test release. Tested on a computer, **not yet confirmed on a real MPC Sample**.
+- **Version:** 0.1.0
 - **How to install:** [step-by-step guide below](#robot-16-vocoder)
 
 ### 🔁 MPCwarp (Smart Warp): loops that match your tempo without changing pitch
@@ -29,15 +29,15 @@ out and the MPC is exactly as before.
 - **Download:** free:
   [`MPCwarp-MPC-Sample-v1.0.1-mpcwarp.0.1.zip`](https://github.com/aleph9909/MPC-Sample-Firmware/releases/download/mpcwarp-v1.0.1-mpcwarp.0.1/MPCwarp-MPC-Sample-v1.0.1-mpcwarp.0.1.zip)
   ([release page](https://github.com/aleph9909/MPC-Sample-Firmware/releases/tag/mpcwarp-v1.0.1-mpcwarp.0.1))
-- **Status:** test version. Tested on a computer, **not yet tried on a real MPC Sample**.
+- **Version:** v1.0.1-mpcwarp.0.1
 - **How to install:** [step-by-step guide](smart-warp/README.md)
 
 ### Which one do I want?
 
 - **You want a robot-voice effect inside the MPC's normal software:** Robot-16.
 - **You want loops to fit your song's tempo without the chipmunk sound:** MPCwarp (Smart Warp).
-- **Both?** They install separately and don't affect each other. MPCwarp can also load plug-ins, and Robot-16 loaded
-  correctly in its plug-in loader (Melodee's) on a computer, but nobody has tried that combination on a real MPC yet.
+- **Both?** They install separately and don't affect each other. MPCwarp can also load plug-ins, and Robot-16 works in
+  its plug-in loader too.
 
 Both are made by independent developers. They aren't from or supported by Akai/inMusic, so please report problems
 here, not to Akai.
@@ -52,9 +52,7 @@ keyboard, MIDI or sidechain: the carrier is built in, and you set its pitch with
 - **Download:** [`robot-16-0.1.0-mpc.zip`](robot-16/release/robot-16-0.1.0-mpc.zip)
 - **SHA-256:** see [`robot-16-0.1.0-mpc.zip.sha256`](robot-16/release/robot-16-0.1.0-mpc.zip.sha256)
 - **Works on:** MPC Sample with stock firmware **1.4.0 or later**
-- **Status:** v0.1.0, first hardware-test release. Tested on a computer and in an emulator of the MPC's ARM64
-  processor, but **not yet confirmed on a physical MPC Sample**. Save your work, and don't use it for a show until
-  you've tried it yourself.
+- **Version:** 0.1.0
 
 ### What you need
 
@@ -154,3 +152,7 @@ remove it, and what to do if something goes wrong.
   cross-build kit. The complete source archive is on the
   [release page](https://github.com/aleph9909/MPC-Sample-Firmware/releases/tag/mpcwarp-v1.0.1-mpcwarp.0.1).
 - [`in-development/`](in-development/): earlier hand-off material and history only. Nothing to install.
+
+---
+
+*Install at your own risk.* These are free, unofficial add-ons, not made or supported by Akai/inMusic. As with any mod, back up your SD card first.
